@@ -6,15 +6,14 @@
 import type { ImageMetadata } from 'astro';
 import { firstLine, label, fmtDate, type Post } from '../posts';
 import type { CardInput } from './card';
+import { roomOfPost, FIELD } from '../rooms';
 
 /** WASP Signal issues all open on the same template sentence; their subtitle is the line that differs. */
 export const isWasp = (p: Post) => p.raw?.data.publication === 'wasp';
 
 /** The line under the title: the subtitle, else his first line. */
-export function shareLine(p: Post): { text: string; italic: boolean } | undefined {
-  if (p.subtitle) return { text: p.subtitle, italic: true };
-  const first = firstLine(p);
-  return first ? { text: first, italic: false } : undefined;
+export function shareLine(p: Post): string | undefined {
+  return p.subtitle || firstLine(p) || undefined;
 }
 
 /** The meta description: his first line, except a WASP issue, which gets its subtitle. */
@@ -30,9 +29,9 @@ export function cardInput(p: Post): CardInput {
   const first = p.images.find((i) => typeof i.src !== 'string')?.src as (ImageMetadata & { fsPath?: string }) | undefined;
   return {
     title: label(p),
-    line: line?.text,
-    italic: line?.italic,
+    line,
     date: fmtDate(p.date),
+    field: (() => { const r = roomOfPost(p); return r ? FIELD[r] : 'board'; })(),
     light: p.light,
     photo: first?.fsPath,
   };

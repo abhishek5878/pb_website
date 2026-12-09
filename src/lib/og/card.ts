@@ -1,15 +1,11 @@
 /**
- * The share card: one 1200×630 PNG per post, made at build (src/pages/og/[id].png.ts).
+ * The share card: one 1200×630 PNG per post, made at build (src/pages/og/[id].png.ts), and one
+ * per room (src/pages/og/room/[room].png.ts).
  *
- * Typeset: the room the post is read in. Its light (the post's `light` preset,
- * else La La Land, the rest light) as the ground, the lamp where the site keeps
- * it (78% 34%), the title in Switzer 700 pinned left and as large as it fits,
- * the subtitle (Newsreader italic, as in the reading room) or the first line
- * (Newsreader roman, as on /writing/) under it, and "Abhishek · vyas.garden"
- * small at the top, its dot in the accent, the date in mono beside it.
- *
- * Photo: a post with its own photos (frontmatter `images`: trips, photo rolls)
- * shows the first one full-bleed, the title over it on a scrim of the same light.
+ * The card is the page in small: the field the post sits in (its room's colour, or its own light),
+ * "Abhishek" and the date at the top as the site's captions are set, the title in Heros Bold as
+ * large as it fits, set tight, and his subtitle or first line under it in Heros Regular.
+ * A post with its own photos shows the first one full-bleed, the title over it on a scrim of the field.
  *
  * No React: satori takes plain { type, props } nodes.
  */
@@ -19,6 +15,7 @@ import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { cardFonts } from './fonts';
 import { cardLight } from './light';
+import type { Field } from '../rooms';
 
 export const CARD = { width: 1200, height: 630 } as const;
 
@@ -26,12 +23,14 @@ export type CardInput = {
   title: string;
   /** The subtitle or the first line. */
   line?: string;
-  /** True for a subtitle (italic, as in the reading room); a first line stays roman. */
-  italic?: boolean;
   /** Already formatted, "22 Oct 2026". */
   date?: string;
-  /** A relight preset name; anything unknown falls back to the rest light. */
+  /** The field the card sits on: the post's room, or a room's own card. */
+  field?: Field;
+  /** A piece's own light (frontmatter `light`), which wins over its room. */
   light?: string;
+  /** A room's card: the name alone, as large as the field allows. */
+  big?: boolean;
   /** Absolute path of the post's first photo, if it has one. */
   photo?: string;
 };
@@ -46,7 +45,7 @@ const PAD_X = 80;
 const MEASURE = CARD.width - PAD_X * 2;
 
 /**
- * Switzer Bold advances in em, tracked −0.03, by kind of letter (measured off
+ * Bold advances in em, tracked −0.03 (Switzer's, measured; Heros sets a touch narrower), by kind of letter (measured off
  * rendered cards). Close enough to wrap a title the way satori will.
  */
 function advance(ch: string): number {
@@ -100,23 +99,21 @@ async function photoSrc(path: string): Promise<string | null> {
 }
 
 export async function renderCard(input: CardInput): Promise<Buffer> {
-  const light = cardLight(input.light);
+  const light = cardLight(input.field, input.light);
   const photo = input.photo ? await photoSrc(input.photo) : null;
   /* over a photo the title steps down, so the photo stays the picture */
-  const size = photo ? Math.min(titleSize(input.title), 72) : titleSize(input.title);
-  const lineSize = 36;
+  const size = input.big ? 260 : photo ? Math.min(titleSize(input.title), 72) : titleSize(input.title);
 
-  const byline = h(
+  const top = h(
     'div',
-    { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', width: '100%', fontFamily: 'Switzer', fontWeight: 500, fontSize: 26, color: photo ? light.ink : light.muted },
+    { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', width: '100%', fontFamily: 'Heros', fontSize: 26, color: light.ink },
     [
-      h('div', { display: 'flex' }, [
-        h('span', {}, 'Abhishek'),
-        h('span', { color: light.accent, margin: '0 14px' }, '·'),
-        h('span', {}, 'vyas.garden'),
-      ]),
-      input.date ? h('span', { fontFamily: 'Plex Mono', fontWeight: 400, fontSize: 22 }, input.date) : null,
-    ].filter(Boolean)
+      h('div', { display: 'flex', alignItems: 'baseline' }, [
+        h('span', { fontWeight: 700 }, 'Abhishek'),
+        input.date ? h('span', { fontWeight: 400, marginLeft: 22, color: photo ? light.ink : light.dim }, input.date) : null,
+      ].filter(Boolean)),
+      h('span', { fontWeight: 400, color: photo ? light.ink : light.dim }, 'vyas.garden'),
+    ]
   );
 
   const words = h('div', { display: 'flex', flexDirection: 'column', width: '100%' }, [
@@ -124,16 +121,17 @@ export async function renderCard(input: CardInput): Promise<Buffer> {
       'div',
       {
         display: 'block',
-        fontFamily: 'Switzer',
+        fontFamily: 'Heros',
         fontWeight: 700,
         fontSize: size,
-        lineHeight: size >= 100 ? 0.98 : 1.04,
-        letterSpacing: -0.03 * size,
+        lineHeight: size >= 100 ? 0.92 : 1,
+        letterSpacing: -0.045 * size,
         color: light.ink,
         maxWidth: MEASURE,
         marginLeft: -0.04 * size /* pinned left: the cap's side bearing sits on the margin */,
       },
-      input.title
+      /* tracked this tight, a > or < between figures touches them: give it thin spaces */
+      input.title.replace(/(\d)\s*([<>])\s*(\d)/g, '$1\u2009$2\u2009$3')
     ),
     input.line
       ? h(
@@ -141,13 +139,12 @@ export async function renderCard(input: CardInput): Promise<Buffer> {
           {
             display: 'block',
             marginTop: size >= 100 ? 30 : 24,
-            fontFamily: 'Newsreader',
-            fontStyle: input.italic ? 'italic' : 'normal',
+            fontFamily: 'Heros',
             fontWeight: 400,
-            fontSize: lineSize,
-            lineHeight: 1.28,
-            color: photo ? light.ink : light.muted,
-            maxWidth: 940,
+            fontSize: 34,
+            lineHeight: 1.25,
+            color: light.ink,
+            maxWidth: 960,
             lineClamp: 2,
           },
           clip(input.line, 118)
@@ -155,6 +152,7 @@ export async function renderCard(input: CardInput): Promise<Buffer> {
       : null,
   ].filter(Boolean));
 
+  const frame = { display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: `56px ${PAD_X}px 72px` };
   const root = photo
     ? h('div', { display: 'flex', width: '100%', height: '100%', position: 'relative', backgroundColor: light.bg }, [
         h('img', { position: 'absolute', top: 0, left: 0, width: CARD.width, height: CARD.height, objectFit: 'cover' }, undefined, {
@@ -162,36 +160,18 @@ export async function renderCard(input: CardInput): Promise<Buffer> {
           width: CARD.width,
           height: CARD.height,
         }),
-        /* the scrim: the same light, rising from the foot so the title reads on any photo */
+        /* the scrim: the field, rising from the foot so the title reads on any photo */
         h('div', {
           position: 'absolute',
           top: 0,
           left: 0,
           width: CARD.width,
           height: CARD.height,
-          backgroundImage: `linear-gradient(180deg, ${light.scrim(0.7)} 0%, ${light.scrim(0)} 24%, ${light.scrim(0)} 36%, ${light.scrim(0.8)} 68%, ${light.scrim(0.94)} 100%)`,
+          backgroundImage: `linear-gradient(180deg, ${light.scrim(0.7)} 0%, ${light.scrim(0)} 24%, ${light.scrim(0)} 36%, ${light.scrim(0.85)} 68%, ${light.scrim(0.96)} 100%)`,
         }),
-        h(
-          'div',
-          { position: 'absolute', top: 0, left: 0, width: CARD.width, height: CARD.height, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: `60px ${PAD_X}px 84px` },
-          [byline, words]
-        ),
+        h('div', { ...frame, position: 'absolute', top: 0, left: 0, width: CARD.width, height: CARD.height }, [top, words]),
       ])
-    : h(
-        'div',
-        {
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          width: '100%',
-          height: '100%',
-          padding: `60px ${PAD_X}px 84px`,
-          backgroundColor: light.bg,
-          /* the lamp: the site's 110vmax circle at 78% 34%, fading out by 70% */
-          backgroundImage: `radial-gradient(circle ${Math.round(CARD.width * 1.1)}px at 78% 34%, ${light.glow} 0%, ${light.glowOut} 70%)`,
-        },
-        [byline, words]
-      );
+    : h('div', { ...frame, width: '100%', height: '100%', backgroundColor: light.bg }, [top, words]);
 
   const svg = await satori(root as never, { ...CARD, fonts: await cardFonts() });
   return new Resvg(svg, { fitTo: { mode: 'width', value: CARD.width } }).render().asPng();

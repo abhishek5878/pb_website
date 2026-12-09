@@ -46,7 +46,7 @@ const names = projects.length === 0 && things.length > 3;
 const screenOf = (t: Thing) => (t.slug ? SCREENS[t.slug] : undefined);
 ---
 
-<Base title={room.name} description={description} room={field} bands>
+<Base title={room.name} description={description} room={field} image={`/og/room/${id}.png`} imageAlt={room.name} bands>
   <section class:list={['band room', `r-${id}`]} data-room={field} aria-labelledby="room-h">
     <div class:list={['bar', { 'has-index': names }]}>
       <h1 id="room-h">{room.name}</h1>

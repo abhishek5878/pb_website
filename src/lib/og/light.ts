@@ -1,56 +1,28 @@
 /**
- * A share card is lit the way its page is: the post's `light` preset, else the
- * site's rest light (La La Land). The presets are read from src/styles/light.css
- * itself, so a palette changed there changes the cards on the next build.
- * Ink and the muted tone follow src/styles/tokens.css.
+ * A share card sits on the field its page sits on: the room's colour, the ink the
+ * site sets on it (src/styles/site.css), and the piece's own light where it has one.
  */
-import lightCss from '../../styles/light.css?raw';
-import { parseOklch, mix, hex, rgba, type Oklab } from './color';
+import type { Field } from '../rooms';
 
-export const REST = 'lalaland';
+export type CardLight = { bg: string; ink: string; dim: string; hot: string; scrim: (alpha: number) => string };
 
-/* tokens.css: --ink, and --ink-muted = color-mix(in oklab, accent 25%, oklch(0.7 0.012 85)) */
-const INK = parseOklch('oklch(0.94 0.008 85)');
-const MUTED_BASE = parseOklch('oklch(0.7 0.012 85)');
-
-export type CardLight = {
-  name: string;
-  bg: string;
-  ink: string;
-  muted: string;
-  accent: string;
-  /** The lamp at its palette alpha, and the same colour at zero, for the gradient's end. */
-  glow: string;
-  glowOut: string;
-  /** The bg as rgba, for the scrim over a photo. */
-  scrim: (alpha: number) => string;
+const rgba = (hex: string, a: number) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
 };
 
-type Preset = { bg: Oklab; accent: Oklab; glow: Oklab; alpha: number };
+/* the same values as site.css; --hot is the loud colour, for display type only */
+const FIELDS: Record<Field | 'hospital', { bg: string; ink: string; dim: string; hot: string }> = {
+  board: { bg: '#efe9ec', ink: '#0b0a0a', dim: '#5b5558', hot: '#2a5fa0' },
+  study: { bg: '#efe9ec', ink: '#0b0a0a', dim: '#5b5558', hot: '#2a5fa0' },
+  studio: { bg: '#e0609e', ink: '#0b0a0a', dim: '#0b0a0a', hot: '#fff' },
+  lab: { bg: '#143d2c', ink: '#fff', dim: '#a9b8b1', hot: '#ec80b2' },
+  desk: { bg: '#2d5bd6', ink: '#fff', dim: '#dde4fb', hot: '#fff' },
+  taste: { bg: '#050404', ink: '#fff', dim: '#a09a9c', hot: '#e0609e' },
+  hospital: { bg: '#cbeced', ink: '#001415', dim: '#325456', hot: '#001415' },
+};
 
-const presets = new Map<string, Preset>();
-for (const [, name, body] of lightCss.matchAll(/html\[data-light='([\w-]+)'\]\s*\{([^}]*)\}/g)) {
-  const v = (prop: string) => new RegExp(`--${prop}:\\s*([^;]+);`).exec(body)?.[1]?.trim();
-  const bg = v('p-bg');
-  const accent = v('p-accent');
-  const glow = v('p-glow');
-  const alpha = v('glow-alpha');
-  if (!bg || !accent || !glow || !alpha) continue;
-  presets.set(name, { bg: parseOklch(bg), accent: parseOklch(accent), glow: parseOklch(glow), alpha: parseFloat(alpha) / 100 });
-}
-
-export function cardLight(name?: string): CardLight {
-  const key = name && presets.has(name) ? name : REST;
-  const p = presets.get(key);
-  if (!p) throw new Error(`share card: no "${key}" preset in light.css`);
-  return {
-    name: key,
-    bg: hex(p.bg),
-    ink: hex(INK),
-    muted: hex(mix(p.accent, 0.25, MUTED_BASE)),
-    accent: hex(p.accent),
-    glow: rgba(p.glow, p.alpha),
-    glowOut: rgba(p.glow, 0),
-    scrim: (alpha) => rgba(p.bg, alpha),
-  };
+export function cardLight(field: Field = 'board', light?: string): CardLight {
+  const f = light === 'hospital' ? FIELDS.hospital : FIELDS[field];
+  return { ...f, scrim: (a) => rgba(f.bg, a) };
 }
