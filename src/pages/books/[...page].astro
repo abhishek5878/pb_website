@@ -5,7 +5,7 @@
  * The one idea: the library he owes himself, kept like a ledger at a library.
  * Reading now sits open with a bookmark (the one pink thing); Read is the
  * ledger by year: title, author, his rating, the first line of his notes; the
- * books on his Taste shelf stand under it, each with its own swatch as a spine.
+ * books on his Taste shelf stand under it.
  * A row opens his reading page only when it has notes or highlights; otherwise
  * it is a plain row.
  *
@@ -24,19 +24,6 @@ export async function getStaticPaths() {
 
 const { reading, years, shelf } = await getBooks();
 const readCount = years.reduce((n, y) => n + y.items.length, 0);
-
-/** the swatch as a spine: stacked bands, the way the Taste shelf draws it */
-const spine = (sw: string[]) => {
-  const weights = [46, 27, 17, 10].slice(0, sw.length);
-  const total = weights.reduce((a, b) => a + b, 0);
-  let acc = 0;
-  const stops = sw.map((c, i) => {
-    const from = (acc / total) * 100;
-    acc += weights[i];
-    return c + ' ' + from.toFixed(1) + '% ' + ((acc / total) * 100).toFixed(1) + '%';
-  });
-  return 'linear-gradient(180deg, ' + stops.join(', ') + ')';
-};
 const name = (b: Book) => b.title;
 ---
 
@@ -104,13 +91,12 @@ const name = (b: Book) => b.title;
       <section class="section" aria-labelledby="shelf-label">
         <div class="label-row">
           <h2 id="shelf-label">On the Taste shelf</h2>
-          <a href="/taste/#shelf" class="quiet">The shelf →</a>
+          <a href="/taste/" class="quiet">Taste →</a>
         </div>
         <div class:list={['grid shelf-row', { aligned: readCount > 0 }]}>
         <ol class="ledger shelf" role="list">
           {shelf.map((b) => (
             <li class:list={['row', { linked: !!b.href }]}>
-              <span class="spine" aria-hidden="true" style={b.work?.swatch.length ? `--sw: ${spine(b.work.swatch)}` : undefined}></span>
               <p class="what">
                 <span class="t">{b.href ? <a href={b.href} class="quiet">{name(b)}</a> : name(b)}</span>
                 {b.by && <span class="by">{b.by}</span>}
@@ -151,7 +137,7 @@ const name = (b: Book) => b.title;
     letter-spacing: -0.02em;
     text-wrap: balance;
   }
-  .desk .by { margin-top: 0.35rem; font-family: var(--serif); font-size: var(--fs-lit); font-style: italic; font-weight: 300; color: var(--ink-muted); }
+  .desk .by { margin-top: 0.35rem; font-family: var(--serif); font-size: var(--fs-lit); font-weight: 300; color: var(--ink-muted); }
   .desk .note { margin-top: 1rem; font-family: var(--serif); font-size: var(--fs-lit); font-weight: 400; line-height: 1.5; max-width: 32em; text-wrap: pretty; }
   .desk .meta { display: flex; gap: 1rem; margin-top: 0.9rem; color: var(--ink-muted); }
   .desk .go { color: var(--ink); font-weight: 500; }
@@ -176,7 +162,7 @@ const name = (b: Book) => b.title;
   }
   .what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.9rem; }
   .row .t { font-size: var(--fs-lit); font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
-  .row .by { font-family: var(--serif); font-size: var(--fs-lit); font-style: italic; font-weight: 300; color: var(--ink-muted); }
+  .row .by { font-family: var(--serif); font-size: var(--fs-lit); font-weight: 300; color: var(--ink-muted); }
   .score { color: var(--ink-muted); white-space: nowrap; }
   .row .note {
     grid-column: 1 / -1;
@@ -193,11 +179,6 @@ const name = (b: Book) => b.title;
   .linked .t a::after { content: ''; position: absolute; inset: -0.4rem -0.6rem; }
   .linked:hover .t a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; text-decoration-color: var(--hairline-strong); }
   .linked:hover .note { color: var(--ink); }
-
-  /* the shelf: each book its own spine, the swatch from /taste/ */
-  .shelf .row { grid-template-columns: 0.9rem minmax(0, 1fr); column-gap: 1.1rem; align-items: start; }
-  .shelf .note { grid-column: 2; }
-  .spine { grid-row: 1 / span 2; width: 0.9rem; height: 100%; min-height: 2.6rem; background: var(--sw, var(--hairline-strong)); }
 
   @media (max-width: 719px) {
     .row { column-gap: 1rem; }

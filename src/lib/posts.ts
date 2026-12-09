@@ -205,6 +205,29 @@ export function firstVerseLine(p: Post): string | undefined {
   return undefined;
 }
 
+/**
+ * A poem's stanzas, line by line, as he wrote them (markup, indents and markdown escapes dropped,
+ * the words untouched). `all` is how many stanzas the poem has, so a page showing the first few
+ * knows whether there is a rest to read.
+ */
+export function verseStanzas(p: Post, n = 6): { stanzas: string[][]; all: number } {
+  const body = p.raw?.body;
+  if (p.kind !== 'poem' || !body) return { stanzas: [], all: 0 };
+  const m = /<div class="verse"[^>]*>([\s\S]*?)<\/div>/.exec(body);
+  const verse = (m ? m[1] : body).replace(/<!--[\s\S]*?-->/g, '');
+  const stanzas = verse
+    .trim()
+    .split(/\n\s*\n/)
+    .map((st) =>
+      st
+        .split('\n')
+        .map((l) => l.replace(/<[^>]+>/g, '').replace(/^\s*\\/, '').replace(/\\([*_.#>()\-!])/g, '$1').replace(/\\$/, '').trim())
+        .filter(Boolean)
+    )
+    .filter((st) => st.length > 0);
+  return { stanzas: stanzas.slice(0, n), all: stanzas.length };
+}
+
 /** What a post is called when it has no title. */
 export function label(p: Post): string {
   if (p.title) return p.title;

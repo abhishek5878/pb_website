@@ -1,0 +1,109 @@
+---
+/**
+ * A piece of writing shown as itself: its first line, set the way the sentence behaves.
+ *
+ * Seven pieces have a setting of their own, keyed by the post's id. Each setting names the
+ * sentence it sets and is used only while that sentence is still in the post word for word
+ * (inPost); if he edits it, or for any piece without one, the piece gets the plain setting:
+ * its first line, large. Nothing is added to his sentences, nothing is joined, and no word is
+ * picked out that he did not pick out himself.
+ */
+import { inPost, type Post } from '../../lib/posts';
+
+interface Props {
+  href: string;
+  /** the line to set when there is no setting of its own: his first line, else the title */
+  line: string;
+  post?: Post;
+  external?: boolean;
+  /** always the plain setting (the Desk and AI Lab lines) */
+  plain?: boolean;
+  /** beside another piece on the home page: only a setting that fits half the width */
+  half?: boolean;
+}
+const { href, line, post, external = false, plain = false, half = false } = Astro.props;
+const has = (s: string) => !!post && inPost(post, s);
+const id = post?.id ?? '';
+
+const EDIT = {
+  setup: 'When I first read about this, the first question that hit me was—wait, is this a best of moments reel or just seven random minutes of my life? And more importantly,',
+  punch: 'who in my brain is editing this?',
+};
+const INEQ = { title: '40>42, Forty is the answer for everything, not 42', sign: '40>42,', rest: 'Forty is the answer for everything, not 42' };
+const OPEN = { head: 'I’ve been thinking about relationships', tail: 'all wrong.' };
+const HALVES = 'A year of two halves: employed and unemployed. Unemployment for the win. (But please send money.)';
+const STUCK = 'Some songs don’t just get stuck in your head, they get stuck in your life.';
+const BACK = 'Everyone would have that one notebook in their school time which was meant to be classwork/homework notebook but fate and you had different plans.';
+const SEEN = { before: 'Everyone wants to be seen, validated, encouraged, it’s one of the things still relevant across all strata of people i.e. we all just want to be', word: 'SEEN.' };
+
+let kind = 'plain';
+if (!plain) {
+  if (id === '2026-10-22-seven-minutes' && has(`${EDIT.setup} ${EDIT.punch}`)) kind = 'edit';
+  else if (id === '2026-08-21-4042-forty-is-the-answer-for-everything' && post?.title === INEQ.title) kind = 'ineq';
+  else if (id === '2026-01-30-thermodynamics-of-social-connections' && has(`${OPEN.head} ${OPEN.tail}`)) kind = 'open';
+  else if (id === '2025-12-17-nothing-pays-as-good-as-what-unemployment' && has(HALVES)) kind = 'halves';
+  else if (id === '2025-09-30-the-less-i-know-the-better' && has(STUCK)) kind = 'stuck';
+  else if (id === '2025-09-28-backside-of-your-favourite-notebook' && has(BACK)) kind = 'back';
+  else if (id === '2025-09-26-the-desire-to-be-seen' && has(`${SEEN.before} ${SEEN.word}`)) kind = 'seen';
+}
+if (half && kind !== 'ineq') kind = 'plain';
+const rel = external ? 'external' : undefined;
+const sub = post?.subtitle;
+---
+
+{kind === 'edit' && (
+  <a class="set s-edit" href={href} rel={rel}>
+    <p class="setup">{EDIT.setup}</p>
+    <p class="punch" data-order="3,0,6,2,1,4,5">{EDIT.punch}</p>
+  </a>
+)}
+{kind === 'ineq' && (
+  <a class="set s-ineq" href={href} rel={rel}>
+    <!-- the title is an inequality, so it is drawn as one; a screen reader gets his text -->
+    <p class="ineq"><span class="sr">{INEQ.sign}</span><span class="n40" aria-hidden="true">40</span><span class="gt" aria-hidden="true"><svg viewBox="0 -546 584 563" focusable="false"><path d="M422-265 11-410v-136l575 220v124L11 17v-136z"/></svg></span><span class="n42" aria-hidden="true">42,</span></p>
+    <p class="ttl">{INEQ.rest}</p>
+    {sub && <p class="sub">{sub}</p>}
+  </a>
+)}
+{kind === 'open' && (
+  <a class="set s-open" href={href} rel={rel}>
+    <!-- "all wrong." is kept on one line: a line break, not a change to the sentence -->
+    <p>{OPEN.head}{' '}<span class="nb">{OPEN.tail}</span></p>
+  </a>
+)}
+{kind === 'halves' && (
+  <a class="set s-halves" href={href} rel={rel}>
+    <p class="head">A year of two halves:</p>
+    <div class="two">
+      <p class="l">employed</p>
+      <div class="r">
+        <p>and unemployed.</p>
+        <p>Unemployment for the win.</p>
+        <p class="send" data-late="1200">(But please send money.)</p>
+      </div>
+    </div>
+  </a>
+)}
+{kind === 'stuck' && (
+  <a class="set s-stuck" href={href} rel={rel}>
+    <p><span class="a"><span>Some songs</span>{' '}<span>don’t just get</span></span>{' '}<span class="b">stuck in your head,</span>{' '}<span class="c">they get</span>{' '}<span class="d">stuck in your life.</span></p>
+  </a>
+)}
+{kind === 'back' && (
+  <a class="set s-back" href={href} rel={rel}>
+    <p class="edge">{BACK}</p>
+    {sub && <p class="sub">{sub}</p>}
+  </a>
+)}
+{kind === 'seen' && (
+  <a class="set s-seen" href={href} rel={rel}>
+    <p class="before">{SEEN.before}</p>
+    <p class="seen" data-late="600">{SEEN.word}</p>
+    {sub && <p class="sub">{sub}</p>}
+  </a>
+)}
+{kind === 'plain' && (
+  <a class="set s-plain" href={href} rel={rel}>
+    <p class="first-line">{line}</p>
+  </a>
+)}

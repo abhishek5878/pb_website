@@ -1,12 +1,21 @@
 ---
 /**
- * A room: Studio, Study, AI Lab or Desk (src/lib/rooms.ts). Only what was made
- * in it, newest first, each thing still living at its own URL. The room's name
- * is the page's one display line; the rail carries when and what kind, the way
- * /now/ carries its verbs. A piece leads with his first line, a project with its name.
+ * A room: Studio, Study, AI Lab or Desk (src/lib/rooms.ts), on its own field. Only what was made
+ * in it, newest first, each thing still living at its own URL and shown as itself: a project by
+ * its real screen or a plate that holds his line, a piece of writing by its first line, set the
+ * way the sentence behaves (src/components/rooms/Setting.astro). Read from the data, so a new
+ * post or project takes its place without touching this file.
  */
+import '../styles/rooms.css';
 import Base from '../layouts/Base.astro';
-import { ROOMS, getRooms, type RoomId } from '../lib/rooms';
+import Frame from '../components/rooms/Frame.astro';
+import Plate from '../components/rooms/Plate.astro';
+import Screen from '../components/rooms/Screen.astro';
+import Quarters from '../components/rooms/Quarters.astro';
+import Ask from '../components/rooms/Ask.astro';
+import { me } from '../data/me';
+import { SCREENS } from '../data/screens';
+import { ROOMS, FIELD, getRooms, type RoomId, type Thing } from '../lib/rooms';
 
 export async function getStaticPaths() {
   const { ROOMS, getRooms } = await import('../lib/rooms');
@@ -19,92 +28,50 @@ const id = Astro.params.room as RoomId;
 const room = ROOMS.find((r) => r.id === id)!;
 const things = (await getRooms()).get(id) ?? [];
 const description = `${room.name}: ${things.slice(0, 3).map((t) => t.title).join(', ')}.`;
+const field = FIELD[id];
+
+const projects = things.filter((t) => t.status);
+/* projects that started next to each other sit together; every piece is a frame of its own */
+type Group = { projects: Thing[] } | { piece: Thing };
+const groups: Group[] = [];
+for (const t of things) {
+  const last = groups[groups.length - 1];
+  if (!t.status) groups.push({ piece: t });
+  else if (last && 'projects' in last) last.projects.push(t);
+  else groups.push({ projects: [t] });
+}
+/* a room of pieces only (the Studio) lists them by name at the top */
+const anchor = (t: Thing) => (t.post?.id ?? t.title).replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+const names = projects.length === 0 && things.length > 3;
+const screenOf = (t: Thing) => (t.slug ? SCREENS[t.slug] : undefined);
 ---
 
-<Base title={room.name} description={description}>
-  <section class="open wrap grid" aria-labelledby="room-h">
-    <h1 id="room-h" class="word display-xl">{room.name}</h1>
+<Base title={room.name} description={description} room={field} bands>
+  <section class:list={['band room', `r-${id}`]} data-room={field} aria-labelledby="room-h">
+    <div class:list={['bar', { 'has-index': names }]}>
+      <h1 id="room-h">{room.name}</h1>
+      {names && (
+        <nav class="index" aria-label={`In the ${room.name}`}>
+          {things.map((t) => <a href={`#${anchor(t)}`}>{t.post?.id === '2026-08-21-4042-forty-is-the-answer-for-everything' ? '40>42' : t.title}</a>)}
+        </nav>
+      )}
+    </div>
+    {id === 'ai-lab' && (
+      <>
+        <p class="say">{me.obsession}</p>
+        <Quarters things={projects} />
+      </>
+    )}
+    {groups.map((g) =>
+      'projects' in g ? (
+        <div class="flow">
+          {g.projects.map((t) => (screenOf(t) ? <Screen thing={t} class={screenOf(t)!.shots ? 'f-full' : 'f-screen'} /> : <Plate thing={t} />))}
+        </div>
+      ) : (
+        <Frame thing={g.piece} id={anchor(g.piece)} />
+      )
+    )}
   </section>
 
-  <section class="wrap" aria-label={`What was made in the ${room.name}`}>
-    <ol class="things" role="list">
-      {things.map((t) => (
-        <li class:list={['thing grid', { quiet: t.status && !t.running }]}>
-          <p class="rail small">
-            <time class="mono" datetime={t.dateISO}>{t.date}</time>
-            <span class="muted">{t.kind}{t.status && <> · {t.status}</>}</span>
-          </p>
-          <div class="it">
-            {t.post ? (
-              <>
-                <a href={t.href} class="quiet first title-lit" rel={t.external ? 'external' : undefined}>{t.line ?? t.title}</a>
-                {t.line && <p class="small muted">{t.title}</p>}
-              </>
-            ) : (
-              <>
-                <a href={t.href} class="quiet name">{t.title}</a>
-                {t.line && <p class="line lit">{t.line}</p>}
-              </>
-            )}
-          </div>
-        </li>
-      ))}
-    </ol>
-  </section>
-
+  <Ask />
 </Base>
-
-<style>
-  .open {
-    padding-top: clamp(1.5rem, 4vw, 3.5rem);
-    row-gap: clamp(0.75rem, 1.2vw, 1.25rem);
-  }
-  .word { grid-column: 1 / -1; margin-left: -0.04em; }
-
-  .things {
-    margin-top: var(--gap-block);
-    display: grid;
-    gap: clamp(1.5rem, 2.2vw, 2.25rem);
-  }
-  .thing { align-items: baseline; }
-  .rail {
-    grid-column: 1 / 4;
-    display: grid;
-    gap: 0.1rem;
-    font-weight: 500;
-  }
-  .rail time { color: var(--ink); }
-  .it { grid-column: 4 / 12; display: grid; gap: 0.3rem; }
-  .name {
-    font: 600 var(--fs-title) / 1.15 var(--sans);
-    letter-spacing: -0.01em;
-    text-wrap: balance;
-  }
-  /* a piece leads with his first sentence, its title small beneath (the homepage's grammar) */
-  .first { max-width: 22em; text-wrap: pretty; }
-  .first:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.12em; text-decoration-color: var(--hairline-strong); }
-  .line {
-    max-width: 34em;
-    text-wrap: pretty;
-    color: var(--ink);
-    /* a first line, not the first paragraph */
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    overflow: hidden;
-  }
-  /* stopped and paused work stays, in grey, as on /work/ */
-  .thing.quiet .name, .thing.quiet .line { color: var(--ink-muted); }
-  .thing.quiet .name { font-size: var(--fs-lit); }
-  .thing.quiet .line { font-size: var(--fs-body); }
-
-  @media (max-width: 1023px) {
-    .it { grid-column: 4 / 13; }
-  }
-  @media (max-width: 719px) {
-    .thing { row-gap: 0.4rem; }
-    .rail, .it { grid-column: 1 / -1; }
-    .rail { display: flex; gap: 0.75rem; }
-  }
-</style>

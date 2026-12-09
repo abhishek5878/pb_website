@@ -7,11 +7,11 @@
  * to 1200px. Substack's grammar (back link, title, subtitle, byline, hairline,
  * the piece), the site's own type and light. The body is his text, untouched.
  *
- * The room is lit by the piece: a poem's `light` is the page's rest light (Base
- * renders it on <html>); essays rest in the site's. One pull line returns after
- * the piece as a full-screen coda, nav hidden.
+ * The page sits on the board white, the room's colour carried by the header. One pull line
+ * returns after the piece as a coda; a poem with a light of its own sets the coda in it.
  */
 import Base from '../../layouts/Base.astro';
+import { ownLight } from '../../lib/rooms';
 import { render } from 'astro:content';
 import type { ImageMetadata } from 'astro';
 import Photos from '../../components/writing/Photos.astro';
@@ -160,7 +160,6 @@ const article = {
   description={shareDescription(post)}
   image={cardPath(post)}
   imageAlt={cardAlt(post)}
-  light={post.light}
   section={home.href}
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(article)} />
@@ -224,10 +223,9 @@ const article = {
     )}
   </article>
 
-  <!-- The coda: one of his lines, full screen. relight.js hides the nav, moves the
-       lamp to the line's edge and, on leaving, returns the room to its rest light. -->
+  <!-- The coda: one of his lines, full screen; a poem with a light of its own (hospital) sets it there. -->
   {pull && (
-    <section class="interlude" aria-label="From the piece" data-interlude data-light={post.light}>
+    <section class="interlude" aria-label="From the piece" data-light={ownLight(post.light)}>
       <div class="wrap grid">
         <blockquote class="verse-line" lang={hindi && devanagari(pull) ? 'hi' : undefined}><p>{pull}</p></blockquote>
       </div>
@@ -269,18 +267,10 @@ const article = {
     letter-spacing: -0.02em;
     text-wrap: pretty;
   }
-  .poem .title {
-    font-family: var(--serif);
-    font-style: italic;
-    font-weight: 300;
-    line-height: 1.12;
-    letter-spacing: 0;
-    font-optical-sizing: auto;
-  }
   .subtitle {
     margin-top: 0.5rem;
     font-family: var(--serif);
-    font-style: italic;
+
     font-weight: 300;
     font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.35rem);
     line-height: 1.35;
@@ -342,7 +332,7 @@ const article = {
   .subtitle:lang(hi),
   .body :global(:lang(hi)),
   .interlude .verse-line:lang(hi) p {
-    font-family: 'Newsreader Variable', 'Newsreader', 'Tiro Devanagari Hindi', 'Mukta', Georgia, serif;
+    font-family: var(--sans);
   }
   .body :global(.verse:lang(hi)) { line-height: 1.75; }
 
@@ -394,7 +384,7 @@ const article = {
     margin-block: 1.5em;
     padding-left: 1.25em;
     border-left: 2px solid var(--accent);
-    font-style: italic;
+
     transition: border-color var(--d-relight) var(--ease-standard);
   }
   .body :global(blockquote > :last-child) { margin-block-end: 0; }
@@ -496,18 +486,13 @@ const article = {
   }
   .interlude .verse-line { grid-column: 2 / 12; }
   .interlude .verse-line p {
-    font-family: var(--serif);
     font-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.75rem);
-    font-weight: 300;
-    line-height: 1.1;
-    letter-spacing: -0.01em;
-    font-optical-sizing: auto;
-    hanging-punctuation: first;
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
     max-width: 16em;
     text-wrap: balance;
   }
-  html[data-js] .interlude .verse-line { opacity: 0; transition: opacity var(--d-reveal) var(--ease-out); }
-  html[data-js] .interlude[data-on] .verse-line { opacity: 1; }
 
   /* phone: no dead gaps; the coda sits in the flow with air, not a screen */
   @media (max-width: 719px) {

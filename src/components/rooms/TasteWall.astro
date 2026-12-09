@@ -1,0 +1,46 @@
+---
+/**
+ * Taste: what he takes in. Him from behind looking at a print, the night sky, and every work he
+ * named, by kind. A work he has said something about is underlined: choose it (pointer, tap or
+ * keyboard) and the readout gives his line. At rest the readout holds the line he picked to lead
+ * Taste. With the script off every line of his is simply there, under its work.
+ * His words only: src/data/taste.json and me.tasteLead (Jarmusch, his pick).
+ */
+import { me } from '../../data/me';
+import { works, KIND_LABEL, type Kind } from '../../data/taste';
+const kinds = Object.keys(KIND_LABEL) as Kind[];
+---
+
+<div class="tgrid">
+  <div class="looking">
+    <img class="back" src="/media/gallery-1000.jpg" srcset="/media/gallery-600.jpg 600w, /media/gallery-1000.jpg 1000w" sizes="(max-width: 760px) 50vw, 33vw" width="1000" height="1333" alt="Abhishek from behind in a gallery, looking at a framed print. His T-shirt reads: Many have sight but, few have vision." loading="lazy" />
+    <video class="sky" poster="/media/circle-poster.jpg" muted loop playsinline preload="none" aria-label="A circular projection: figures in tall grass, looking up at one star.">
+      <source src="/media/circle-720.webm" type="video/webm" />
+      <source src="/media/circle-720.mp4" type="video/mp4" />
+    </video>
+  </div>
+  <div class="readout" aria-live="polite">
+    <p class="rest">{me.tasteLead.text}</p>
+    <cite>{me.tasteLead.by}</cite>
+  </div>
+  <div class="wall">
+    {kinds.map((kind) => (
+      <div class="kind">
+        <h3>{KIND_LABEL[kind]}</h3>
+        <ul>
+          {works.filter((w) => w.kind === kind).map((w) => (
+            <li id={w.id}>
+              {w.line ? (
+                <button class="work" type="button" data-title={w.title} data-by={w.by ?? ''} data-line={w.line}>{w.title}</button>
+              ) : (
+                <span class="work">{w.title}</span>
+              )}
+              {w.by && <>{' '}<span class="by">{w.by}</span></>}
+              {w.line && <span class="line">{w.line}</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</div>

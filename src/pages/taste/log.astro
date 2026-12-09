@@ -8,41 +8,18 @@
  * re-sorts by his rating (grouped 5/5, 4.5/5, …) and back; the hash (#rating)
  * keeps the choice. Without it, the plain list by date.
  *
- * A row whose title is a work on the /taste/ shelf (taste.json, matched by
- * title) carries that work's light: pointing at it relights the page through
- * the engine (src/scripts/relight.js: `.strip a[data-light]`), and its title
- * is underlined in its swatch's stripes. Presets live in light.css; the swatch-only works' page
- * palettes in taste-lights.css.
- *
  * His words only: titles, his ratings, his reviews (line breaks kept). UI words:
  * "Film diary", "logged since", "By date", "By rating", "rewatch", "liked",
  * "Undated", "Unrated", "Letterboxd".
  */
 import Base from '../../layouts/Base.astro';
-import '../../styles/taste-lights.css';
 import { links } from '../../data/me';
-import { works, type Work } from '../../data/taste';
 import archive from '../../data/films-archive.json';
 import { fmtDay, fmtMonth } from '../../lib/posts';
 
 type Film = { title: string; year: string | null; rating: number | null; liked: boolean; rewatch: boolean; watched: string | null; url: string; review: string | null };
 
 const films = (archive as Film[]).filter((f) => f && f.title && f.url);
-
-/* the shelf's films and shows, by title, for the rows that can relight */
-const fold = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, ' ').trim();
-const shelf = new Map(works.filter((w) => w.kind === 'film' || w.kind === 'show').map((w) => [fold(w.title), w]));
-const lightOf = (w?: Work) => (w ? (w.light ?? (w.swatch.length ? `t-${w.id}` : undefined)) : undefined);
-/** A swatch colour too dark to see on the night background (Michael's black), left out of the underline only. */
-const visible = (c: string) => {
-  const n = parseInt(c.slice(1), 16);
-  return ((n >> 16) + ((n >> 8) & 255) + (n & 255)) / 3 > 48;
-};
-/** The swatch as equal hard stripes, left to right (the home strip's bars, as an underline). */
-const stripes = (swatch: string[]) => {
-  const sw = swatch.filter(visible).length ? swatch.filter(visible) : swatch;
-  return `linear-gradient(90deg, ${sw.map((c, i) => `${c} ${((i / sw.length) * 100).toFixed(1)}% ${(((i + 1) / sw.length) * 100).toFixed(1)}%`).join(', ')})`;
-};
 
 /* by year watched, newest first; undated last */
 const groups: { id: string; label: string; items: Film[] }[] = [];
@@ -85,17 +62,14 @@ const rated = films.some((f) => f.rating != null);
       )}
     </div>
 
-    <!-- .strip/.bars: the relight engine's contract, so a row on the shelf lights the room -->
-    <div class="strip" id="diary">
-      <div class="bars">
+    <div id="diary">
+      <div>
         <div id="by-date">
           {groups.map((g) => (
             <section class="year" id={`y-${g.id}`} aria-labelledby={`y-${g.id}-h`}>
               <h2 class:list={['year-label', { mono: g.id !== 'undated' }]} id={`y-${g.id}-h`}>{g.label}</h2>
               <ol class="entries" role="list">
                 {g.items.map((f) => {
-                  const w = shelf.get(fold(f.title));
-                  const light = lightOf(w);
                   return (
                     <li class="film" data-rating={f.rating ?? ''}>
                       {f.watched ? (
@@ -108,13 +82,7 @@ const rated = films.some((f) => f.rating != null);
                       )}
                       <div class="what">
                         <p class="head">
-                          <a
-                            href={f.url}
-                            class:list={['t', { shelved: light && w && w.swatch.length > 0 }]}
-                            rel="external"
-                            data-light={light}
-                            style={light && w && w.swatch.length > 0 ? `--sw: ${stripes(w.swatch)}` : undefined}
-                          >
+                          <a href={f.url} class="t" rel="external">
                             {f.title}
                           </a>
                           {(f.year || f.rating != null || f.rewatch || f.liked) && (
@@ -204,7 +172,7 @@ const rated = films.some((f) => f.rating != null);
 <style>
   /* pinned left like /taste/ and /now/: the name at the margin, the list a reading width beside the empty right */
   .diary > .tools,
-  .diary > .strip { max-width: 880px; }
+  .diary > #diary { max-width: 880px; }
   .open { padding-top: clamp(1.5rem, 4vw, 3.5rem); }
   .word { margin-left: -0.03em; }
   .slate {
@@ -240,7 +208,7 @@ const rated = films.some((f) => f.rating != null);
   }
 
   .diary :global(.year) { margin-top: var(--gap-block); scroll-margin-top: 1.5rem; }
-  .tools + .strip :global(.year:first-child) { margin-top: 2.5rem; }
+  .tools + #diary :global(.year:first-child) { margin-top: 2.5rem; }
   .diary :global(.year-label) {
     padding-top: 0.75rem;
     border-top: 1px solid var(--hairline);
@@ -283,14 +251,6 @@ const rated = films.some((f) => f.rating != null);
   /* under its own rating heading the row doesn't say it again */
   #by-rating.on .r { display: none; }
   .tag { font-size: var(--fs-small); color: var(--ink-muted); }
-  /* a film on the shelf: its underline is the work's own swatch, striped like the home strip's bars */
-  .t.shelved {
-    text-decoration: none;
-    padding-bottom: 0.12em;
-    background: var(--sw) left bottom / 100% 2px no-repeat;
-  }
-  .t.shelved:hover,
-  .t.shelved:global(.on) { background-size: 100% 3px; }
   .review {
     margin-top: 0.4rem;
     max-width: 34em;

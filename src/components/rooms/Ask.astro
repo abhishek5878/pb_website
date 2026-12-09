@@ -1,0 +1,77 @@
+---
+/**
+ * The door: his sentence and the address left, the form right. On the board white.
+ * Posts to Web3Forms (src/data/me.ts `ask`); works without JS, and with it stays on the page.
+ * The address only ever appears assembled by JS (Base), so scrapers reading the HTML miss it.
+ */
+import { me, links, ask } from '../../data/me';
+const [mailUser, mailDomain] = me.email.split('@');
+---
+
+<section class="band ask" id="dm" data-room="board" aria-label="Say hi">
+  <div>
+    <h2 class="big">{me.sameDoor}</h2>
+    <a class="mail" href="#dm" hidden data-u={mailUser} data-d={mailDomain} data-show></a>
+    {links.care && <p><a class="u" href={links.care}>care slots →</a></p>}
+  </div>
+  <form class="askform" action={ask.endpoint} method="POST" data-u={mailUser} data-d={mailDomain}>
+    <input type="hidden" name="access_key" value={ask.accessKey} />
+    <input type="hidden" name="subject" value={ask.subject} />
+    <input type="hidden" name="from_name" value="vyas.garden" />
+    <input type="checkbox" name="botcheck" class="sr" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <label>Name <i>(optional)</i><input type="text" name="name" autocomplete="name" /></label>
+    <label>Email <i>(optional)</i><input type="email" name="email" autocomplete="email" /></label>
+    <label>Message<textarea name="message" rows="3" required></textarea></label>
+    <button type="submit">Send</button>
+    <p class="status" role="status" aria-live="polite"></p>
+  </form>
+</section>
+
+<script>
+  /* With JS the form stays on the page: fetch, then "Sent." in place. */
+  const form = document.querySelector<HTMLFormElement>('form.askform');
+  if (form) {
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const status = form.querySelector<HTMLElement>('.status')!;
+    const mailto = form.dataset.u ? `mailto:${form.dataset.u}@${form.dataset.d}` : '';
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      if (data.email) data.replyto = data.email;
+      button.disabled = true;
+      status.textContent = 'Sending…';
+      let res: Response;
+      try {
+        res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data),
+        });
+      } catch {
+        /* Blocked before it was sent: Web3Forms sits behind Cloudflare, which can
+           challenge scripted requests. A plain form post is a page load, which a
+           browser can get through, so send it that way instead. */
+        HTMLFormElement.prototype.submit.call(form);
+        return;
+      }
+      try {
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || !out.success) throw new Error(out.message || res.statusText);
+        const done = document.createElement('p');
+        done.className = 'sent';
+        done.setAttribute('role', 'status');
+        done.textContent = 'Sent.';
+        form.replaceWith(done);
+      } catch {
+        button.disabled = false;
+        status.innerHTML = '';
+        status.append('Didn’t send. ');
+        const a = document.createElement('a');
+        a.href = mailto;
+        a.className = 'u';
+        a.textContent = 'Email instead →';
+        status.append(a);
+      }
+    });
+  }
+</script>

@@ -4,27 +4,21 @@
  *
  * The one idea is the Frankl device (type-colour.md §2): the question at
  * display size, a viewport of nothing, then his whole answer, "everything",
- * at body size. The page is always 2am: the late state is forced here.
- * Then the hospital poem's two lines as an interlude lit by the poem,
+ * at body size. The page is always 2am: it sits on the black field.
+ * Then the hospital poem's two lines in the poem's own light,
  * and two more of his lines for the hour. Nothing else.
  */
 import Base from '../../layouts/Base.astro';
 import { me } from '../../data/me';
 import { getWriting, fmtDate, iso } from '../../lib/posts';
+import { ownLight } from '../../lib/rooms';
 
 const writing = await getWriting();
 const poem = writing.find((p) => p.kind === 'poem' && p.pull.length > 0);
 const question = 'What do you obsess over at 2am?';
 ---
 
-<Base title="2am" description={`${question} ${me.twoAm}`}>
-  <!-- It is always 2am here. Pre-paint, no flash; a stored preference keeps it on everywhere. -->
-  <script is:inline>
-    document.documentElement.dataset.hour = 'late';
-    var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.content = '#07090c';
-  </script>
-
+<Base title="2am" description={`${question} ${me.twoAm}`} room="taste">
   <section class="wrap late" aria-labelledby="late-label">
     <div class="label-row">
       <h1 id="late-label">2am</h1>
@@ -35,7 +29,7 @@ const question = 'What do you obsess over at 2am?';
   </section>
 
   {poem && (
-    <section class="interlude" aria-label="Poem" data-interlude data-light={poem.light}>
+    <section class="interlude" aria-label="Poem" data-light={ownLight(poem.light)}>
       <div class="wrap grid">
         <blockquote class="verse">
           <p class="one">{poem.pull[0]}</p>
@@ -53,37 +47,8 @@ const question = 'What do you obsess over at 2am?';
   <section class="wrap grid hour" aria-label="The hour">
     <p class="music title-lit">{me.music}</p>
     <p class="again title">{me.oneMoreTime}</p>
-    <p class="keep">
-      <button type="button" class="textbtn" id="keep" aria-pressed="false">Keep the night on</button>
-    </p>
   </section>
 </Base>
-
-<script>
-  /* A stored night preference (read pre-paint in Base) keeps every page late. */
-  const b = document.getElementById('keep') as HTMLButtonElement | null;
-  const html = document.documentElement;
-  const read = () => { try { return localStorage.getItem('vg-late') === '1'; } catch { return false; } };
-  const show = (on: boolean) => {
-    if (!b) return;
-    b.setAttribute('aria-pressed', String(on));
-    b.textContent = on ? 'Let the day back in' : 'Keep the night on';
-  };
-  if (b) {
-    show(read());
-    b.addEventListener('click', () => {
-      const on = !read();
-      try { on ? localStorage.setItem('vg-late', '1') : localStorage.removeItem('vg-late'); } catch {}
-      html.dataset.hour = 'late';
-      show(on);
-    });
-  }
-</script>
-
-<style is:global>
-  /* the button only means something with JS */
-  html:not([data-js]) .keep { display: none; }
-</style>
 
 <style>
   .late { padding-top: 0.5rem; }
@@ -111,35 +76,26 @@ const question = 'What do you obsess over at 2am?';
   }
   .interlude .verse { grid-column: 1 / 13; display: grid; grid-template-columns: subgrid; row-gap: clamp(2.5rem, 5vw, 5rem); }
   .interlude .verse p {
-    font-family: var(--serif);
     font-size: clamp(2.25rem, 1.3rem + 3.2vw, 4.25rem);
-    font-weight: 300;
-    line-height: 1.1;
-    letter-spacing: -0.01em;
-    font-optical-sizing: auto;
-    hanging-punctuation: first;
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
     text-wrap: balance;
   }
   .interlude .one { grid-column: 2 / 10; }
   .interlude .two { grid-column: 5 / 13; }
   .interlude .label { grid-column: 2 / 11; display: flex; gap: 1rem; margin-top: var(--gap-block); }
   .interlude .mono { color: var(--ink-muted); }
-  html[data-js] .interlude .verse,
-  html[data-js] .interlude .label { opacity: 0; transition: opacity var(--d-reveal) var(--ease-out); }
-  html[data-js] .interlude[data-on] .verse,
-  html[data-js] .interlude[data-on] .label { opacity: 1; }
-  html[data-js] .interlude[data-on] .label { transition-delay: 200ms; }
 
-  /* the hour: two lines that zigzag, then the switch */
+  /* the hour: two lines that zigzag */
   .hour { margin-top: var(--gap-section); row-gap: var(--gap-block); }
   .music { grid-column: 1 / 8; }
   .again { grid-column: 5 / 13; max-width: 22ch; }
-  .keep { grid-column: 1 / 13; margin-top: var(--gap-block); }
 
   @media (max-width: 719px) {
     .nothing { height: 80svh; }
     .interlude .verse p { text-wrap: pretty; }
-    .interlude .one, .interlude .two, .interlude .label, .music, .again, .keep { grid-column: 1 / -1; }
+    .interlude .one, .interlude .two, .interlude .label, .music, .again { grid-column: 1 / -1; }
     .interlude .two { padding-left: 2rem; }
     .interlude { min-height: 0; margin-top: clamp(4rem, 12vw, 6rem); padding-block: 3rem; }
     .hour { margin-top: clamp(4rem, 12vw, 6rem); }

@@ -1,18 +1,19 @@
 ---
 /**
- * Every page. Head (meta, OG, JSON-LD Person, theme-color, the pre-paint hour
- * script, view-transition CSS), the header (mark, four nouns, send a dm), the
- * two glow layers, the footer. Reads fine with JavaScript off.
+ * Every public page: the chassis (src/styles/site.css, the mix he chose, 9 Dec 2026).
+ * Head (meta, OG, JSON-LD Person, theme-color, the pre-paint class script), the header whose
+ * rooms are colours, the footer. Reads fine with JavaScript off.
+ *
+ * A page sits on one field: the board white unless `room` says otherwise (a room's own page,
+ * Taste). A reading page stays on the board; its header carries the colour of the room the
+ * piece lives in. `bands` is for the home page and the rooms, whose sections are full-width
+ * bands that bring their own field (src/styles/rooms.css).
  */
-import '../styles/fonts.css';
-import '../styles/tokens.css';
-import '../styles/base.css';
-import '../styles/light.css';
-import Mark from '../components/Mark.astro';
+import '../styles/site.css';
 import { me, links } from '../data/me';
 import { getMaking } from '../pages/making/_making';
 import { getBooks } from '../pages/books/_books';
-import { openRooms } from '../lib/rooms';
+import { openRooms, FIELD, type Field } from '../lib/rooms';
 
 interface Props {
   title?: string;
@@ -23,12 +24,16 @@ interface Props {
   imageSize?: { width: number; height: number };
   /** What the card shows, for people who can't see it. */
   imageAlt?: string;
-  /** The light the page ships in (src/styles/light.css). The room is never dark. */
+  /** A piece's own light (frontmatter). Pages pass it to the part that carries it; the page itself stays on its field. */
   light?: string;
   /** Rarely needed: the canonical URL, if not this page. Imported posts are canonical here. */
   canonical?: string;
-  /** The header noun to mark as here, when the address doesn't say it (a book's page lives at /writing/<id>/ but belongs to Books). */
+  /** The header noun to mark as here, when the address doesn't say it. */
   section?: string;
+  /** The field the whole page sits on. Default: the board white. */
+  room?: Field;
+  /** The home page and the rooms: main holds full-width bands. */
+  bands?: boolean;
 }
 
 const SITE = 'https://vyas.garden';
@@ -36,16 +41,13 @@ const SITE = 'https://vyas.garden';
    description is his own one-liner, so search results say who he is.
    Each post brings its own card (src/pages/og/[id].png.ts). */
 const scott = me.epigraph.image;
-const { title, description = `${me.name}. ${me.interests} ${me.where}`, image = scott.jpg, light = 'lalaland', canonical: canonicalProp } = Astro.props;
+const { title, description = `${me.name}. ${me.interests} ${me.where}`, image = scott.jpg, canonical: canonicalProp, room = 'board', bands = false } = Astro.props;
 const isScott = image === scott.jpg;
 const imageSize = Astro.props.imageSize ?? (isScott ? { width: scott.width, height: scott.height } : { width: 1200, height: 630 });
 const imageAlt = Astro.props.imageAlt ?? (isScott ? scott.alt : undefined);
 const imageUrl = new URL(image, SITE).href;
-/* The address never sits in the HTML whole: Base's script joins the halves into a mailto. */
+/* The address never sits in the HTML whole: the script below joins the halves into a mailto. */
 const [mailUser, mailDomain] = me.email.split('@');
-/* first-paint theme colour per rest light; relight.js keeps it current after that */
-const THEME: Record<string, string> = { lalaland: '#0A1328', saul: '#130E0B', office: '#0F1519', karwaan: '#071510', kida: '#0D1012', inrainbows: '#0E0A09', currents: '#15091E', znmd: '#05162C', realpain: '#0C140F', hailmary: '#070B14', hospital: '#0A1418' };
-const themeColor = THEME[light] ?? '#0A0F13';
 const pageTitle = title ? `${title} · ${me.name}` : me.name;
 const path = Astro.url.pathname;
 const self = new URL(path, SITE).href;
@@ -59,13 +61,12 @@ const making = (await getMaking()).count > 0;
    then Taste, which is what he takes in, and About. Work, Writing, Books and Making keep their
    URLs and are reached from the rooms and the footer. */
 const rooms = await openRooms();
-/* a piece or project that lives in a room marks that room in the header */
-const inRoom = rooms.find((r) => r.things.some((t) => !t.external && t.href === path))?.href;
-const nav = [
-  ...rooms.map((r) => [r.name, r.href]),
-  ['Taste', '/taste/'],
-  ['About', '/about/'],
-];
+/* a piece or project that lives in a room marks that room in the header, and gives the header its colour */
+const held = rooms.find((r) => r.things.some((t) => !t.external && t.href === path));
+const here = held?.href ?? Astro.props.section ?? path;
+const inField: Field | undefined = room === 'board' ? (held ? FIELD[held.id] : path.startsWith('/taste/') ? 'taste' : undefined) : undefined;
+const FIELD_COLOUR: Record<Field, string> = { board: '#efe9ec', study: '#efe9ec', studio: '#e0609e', lab: '#143d2c', desk: '#2d5bd6', taste: '#050404' };
+const themeColor = FIELD_COLOUR[inField ?? room];
 const indexes = [
   ['Work', '/work/'],
   ['Writing', '/writing/'],
@@ -73,6 +74,7 @@ const indexes = [
   ...(books ? [['Books', '/books/']] : []),
   ...(making ? [['Making', '/making/']] : []),
 ];
+const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
 
 const person = {
   '@context': 'https://schema.org',
@@ -89,18 +91,17 @@ const person = {
 ---
 
 <!doctype html>
-<html lang="en" data-hour="day" data-light={light || undefined}>
+<html lang="en" data-room={room}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content={themeColor} />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={me.name} href="/rss.xml" />
-    <link rel="preload" href="/fonts/switzer/Switzer-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content={path === '/' ? 'website' : 'article'} />
     <meta property="og:site_name" content={me.name} />
     <meta property="og:title" content={pageTitle} />
@@ -114,86 +115,75 @@ const person = {
     <meta name="twitter:image" content={imageUrl} />
     {imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
-    <!-- Pre-paint: the hour (00:00–04:59 is late), a stored night preference, and
-         the once-per-visit hero. window.__HOUR fakes the hour for screenshots. -->
+    <!-- Pre-paint: script on (js); motion allowed (live) or not (still); this page running inside the
+         "This site" screen (mini); and whether the whiteboard's late credit has played this visit (seen).
+         ?still gives the reduced-motion render, for full-page screenshots. -->
     <script is:inline>
-      (function () {
-        var d = document.documentElement;
-        var h = window.__HOUR != null ? Number(window.__HOUR) : new Date().getHours();
-        var late = h >= 0 && h < 5;
-        try { if (localStorage.getItem('vg-late') === '1') late = true; } catch (e) {}
-        d.dataset.hour = late ? 'late' : 'day';
-        if (late) { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = '#07090c'; }
+      (function (d) {
+        var q = location.search + location.hash, c = d.classList, m = /[?&#]mini/.test(q), n = '';
+        c.add('js');
+        if (m) c.add('mini');
+        c.add(m || /[?&#]still/.test(q) || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still' : 'live');
         try {
-          if (!sessionStorage.getItem('vg-hero') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            d.dataset.hero = 'play';
-            sessionStorage.setItem('vg-hero', '1');
-          }
+          n = performance.getEntriesByType('navigation')[0].type;
+          if (n === 'back_forward' || (n !== 'reload' && sessionStorage.getItem('vg-board'))) c.add('seen');
         } catch (e) {}
-      })();
+      })(document.documentElement);
     </script>
     <!-- a page's own structured data (a post's BlogPosting, a project's dates) -->
     <slot name="head" />
   </head>
   <body>
-    <div class="glow on" id="glow-a" aria-hidden="true"></div>
-    <div class="glow" id="glow-b" aria-hidden="true"></div>
-
-    <header class="top">
-      <div class="wrap row">
-        <p class="left">
-          <a href="/" class="mark quiet" aria-label="Abhishek, home"><Mark /></a>
-          <!-- the way in for someone new; from 720px up (on a phone it's in the footer and the homepage's Explore) -->
-          <a href="/start/" class="start quiet" aria-current={path.startsWith('/start/') ? 'page' : undefined}>Start here</a>
-        </p>
-        <nav aria-label="Site">
-          {nav.map(([label, href]) => (
-            <a href={href} class="quiet" aria-current={(inRoom ?? Astro.props.section ?? path).startsWith(href) ? 'page' : undefined}>{label}</a>
-          ))}
-          <!-- the newsletter, quietly; on a phone the row is full, so it moves to the footer -->
-          <a href={links.substack} class="quiet sub" rel="me">Subscribe</a>
-          <!-- JS joins data-u and data-d into the mailto; without JS it opens the ask box on the homepage -->
-          <a href="/#dm" class="dm" data-u={mailUser} data-d={mailDomain}>send a dm</a>
-        </nav>
-      </div>
+    <header class="top" data-in={inField}>
+      <a class="me" href="/" aria-label="Abhishek, home">{me.name}</a>
+      <nav class="rooms" aria-label="Rooms">
+        {rooms.map((r) => (
+          <a href={r.href} data-to={FIELD[r.id]} aria-current={here.startsWith(r.href) ? 'page' : undefined}><i></i>{r.name}</a>
+        ))}
+        <a href="/taste/" data-to="taste" aria-current={here.startsWith('/taste/') ? 'page' : undefined}><i></i>Taste</a>
+      </nav>
+      <nav class="aux" aria-label="Site">
+        <a class="about" href="/about/" aria-current={here.startsWith('/about/') ? 'page' : undefined}>About</a>
+        <!-- JS joins data-u and data-d into the mailto; without JS it opens the ask box on the homepage -->
+        <a class="dm" href="/#dm" data-u={mailUser} data-d={mailDomain}>send a dm</a>
+      </nav>
     </header>
 
-    <main id="main">
+    <main id="main" class:list={[{ mix: bands }]}>
       <slot />
     </main>
 
-    <footer class="foot">
-      <div class="wrap">
-        {isHome && (
-          <>
-            <!-- Q10, "three words": he gave five. The count delivers it. The homepage's deadpan only. -->
-            <p class="small muted three">Three words</p>
-            <ol class="five" role="list">
-              {me.friends.map((w, i) => (
-                <li><span class="mono">{i + 1}</span> {w}</li>
-              ))}
-            </ol>
-          </>
+    <footer class="end" data-room="board">
+      <div class="in">
+        <!-- Michael Scott everywhere: off the home page, the whiteboard signs each page off -->
+        {!isHome && (
+          <a class="signoff" href="/">
+            <img src={scott.jpg} width={scott.width} height={scott.height} loading="lazy" alt={scott.alt} />
+            <span>{`${me.epigraph.lines[0]} ${me.epigraph.lines[1]}`}</span>
+          </a>
         )}
-        <div class="row">
-          <p class="mono">v.I · Oct 2026</p>
-          <nav aria-label="For readers and their agents" class="small">
-            <a href="/start/" class="quiet">Start here</a>
-            {indexes.map(([label, href]) => <a href={href} class="quiet" aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
-            <a href="/now/" class="quiet" aria-current={path.startsWith('/now/') ? 'page' : undefined}>Now</a>
-            <a href="/log/" class="quiet" aria-current={path.startsWith('/log/') ? 'page' : undefined}>Log</a>
-            <a href={links.substack} class="quiet" rel="me">Subscribe</a>
-            <a href="/2am/" class="quiet">2am</a>
-            <a href="/llms.txt" class="quiet">llms.txt</a>
-            <a href="/rss.xml" class="quiet">rss</a>
-          </nav>
-          <nav aria-label="Elsewhere" class="small">
-            <a href={links.substack} class="quiet" rel="me">Substack</a>
-            <a href={links.letterboxd} class="quiet" rel="me">Letterboxd</a>
-            <a href={links.github} class="quiet" rel="me">GitHub</a>
-            <a href={links.linkedin} class="quiet" rel="me">LinkedIn</a>
-          </nav>
+        <!-- Q10, "three words": he gave five. The count delivers it. -->
+        <div class="words">
+          <span>Three words</span>
+          {me.friends.map((w, i) => <b><i>{i + 1}</i>{w}</b>)}
         </div>
+        <nav class="links" aria-label="For readers and their agents">
+          <a href="/start/" aria-current={current('/start/')}>Start here</a>
+          <a href="/now/" aria-current={current('/now/')}>Now</a>
+          {indexes.map(([label, href]) => <a href={href} aria-current={current(href)}>{label}</a>)}
+          <a href="/log/" aria-current={current('/log/')}>Log</a>
+          <a href="/about/" aria-current={current('/about/')}>About</a>
+          <a href="/2am/">2am</a>
+          <a href="/llms.txt">llms.txt</a>
+          <a href="/rss.xml">rss</a>
+        </nav>
+        <nav class="links" aria-label="Elsewhere">
+          <a href={links.substack} rel="me">Substack</a>
+          <a href={links.letterboxd} rel="me">Letterboxd</a>
+          <a href={links.github} rel="me">GitHub</a>
+          <a href={links.linkedin} rel="me">LinkedIn</a>
+          <span>{me.where}</span>
+        </nav>
       </div>
     </footer>
 
@@ -208,97 +198,6 @@ const person = {
         if (a.hasAttribute('data-show')) { a.textContent = addr; a.hidden = false; }
       });
     </script>
-    <script src="../scripts/relight.js"></script>
+    <script src="../scripts/site.js"></script>
   </body>
 </html>
-
-<style>
-  .top {
-    position: relative;
-    z-index: 2;
-    height: var(--top);
-  }
-  .top .row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 100%;
-    gap: var(--gutter);
-  }
-  .top .left { display: flex; align-items: center; gap: clamp(1.25rem, 2.6vw, 2.5rem); flex: none; }
-  .mark {
-    display: block;
-    color: var(--ink);
-    padding-block: 0.5rem;
-  }
-  .top .start {
-    white-space: nowrap;
-    font-size: var(--fs-small);
-    font-weight: 500;
-    color: var(--ink-muted);
-    transition: color var(--d-hover) var(--ease-hover);
-  }
-  .top .start:hover,
-  .top .start[aria-current='page'] { color: var(--ink); }
-  .top .start[aria-current='page'] { text-decoration: underline; }
-  @media (max-width: 719px) { .top .start { display: none; } }
-  .top nav {
-    display: flex;
-    gap: clamp(1rem, 2.2vw, 2rem);
-    font-size: var(--fs-small);
-    font-weight: 500;
-  }
-  .top nav a[aria-current='page'] { text-decoration: underline; text-decoration-color: currentColor; }
-  .top nav a { white-space: nowrap; }
-  /* Subscribe sits a little apart from the nouns, before the dm; under 900px the row is full
-     (six nouns once Books and Making are in), so it lives in the footer and the homepage's Explore */
-  .top nav .sub { margin-left: clamp(0.25rem, 1.2vw, 1.25rem); }
-  @media (max-width: 899px) { .top nav .sub { display: none; } }
-  .top nav .dm {
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 1.5px;
-    transition: text-decoration-color calc(var(--d-relight) * 0.56) var(--ease-standard);
-  }
-  .top nav .dm:hover { text-decoration-color: var(--accent); color: var(--accent); }
-  /* during a poem interlude the header leaves the screen and the tab order */
-  .top { transition: opacity var(--d-ui) var(--ease-standard), visibility 0s linear 0s; }
-  html[data-interlude] .top { opacity: 0; visibility: hidden; transition-delay: 0s, var(--d-ui); }
-  /* under 600px: the mark and "send a dm" on the first row, the nouns on a row of their own */
-  @media (max-width: 599px) {
-    .top { height: auto; }
-    .top .row { flex-direction: column; align-items: flex-start; padding-block: 1rem 0.25rem; gap: 0.75rem; }
-    .top nav { gap: 0.4rem 1.1rem; flex-wrap: wrap; }
-    /* the nouns get the second row to themselves; "send a dm" stays up by the mark */
-    .top nav .dm { position: absolute; top: 1.4rem; right: var(--margin); }
-  }
-
-  .foot {
-    position: relative;
-    z-index: 1;
-    margin-top: var(--gap-section);
-    padding-block: var(--gap-block) clamp(2rem, 4vw, 4rem);
-  }
-  .foot .wrap { border-top: 1px solid var(--hairline); padding-top: var(--gap-block); }
-  .three { font-weight: 500; }
-  .five {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.75rem;
-    margin-top: 0.75rem;
-    font-size: var(--fs-lit);
-    font-weight: 500;
-  }
-  .five .mono { color: var(--ink-muted); margin-right: 0.35rem; }
-  .foot .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem clamp(2rem, 5vw, 5rem);
-    align-items: baseline;
-  }
-  .five + .row { margin-top: var(--gap-block); }
-  .foot nav { display: flex; flex-wrap: wrap; gap: 1.25rem; }
-  .foot nav a { color: var(--ink-muted); }
-  .foot nav a:hover,
-  .foot nav a[aria-current='page'] { color: var(--ink); }
-  .foot .mono { color: var(--ink-muted); }
-</style>

@@ -1,0 +1,41 @@
+---
+/**
+ * One piece in a room: its caption (title, kind, date, the way in), then the piece as itself.
+ * Writing is its first line (Setting.astro). A poem with a pull line keeps that line in place
+ * while its first stanzas pass, in its own light when its file names one.
+ */
+import { ownLight, type Thing } from '../../lib/rooms';
+import { verseStanzas } from '../../lib/posts';
+import Setting from './Setting.astro';
+
+interface Props { thing: Thing; plain?: boolean; id?: string }
+const { thing: t, plain = false, id } = Astro.props;
+const p = t.post;
+const pull = p?.kind === 'poem' ? p.pull[0] : undefined;
+const verse = pull && p ? verseStanzas(p, 6) : { stanzas: [], all: 0 };
+const take = !plain && !!pull && verse.stanzas.length > 0;
+/* 40>42 goes by its sign in the caption; the rest of the title is in the setting */
+const short = p?.id === '2026-08-21-4042-forty-is-the-answer-for-everything' && !plain ? '40>42' : t.title;
+const rel = t.external ? 'external' : undefined;
+---
+
+<section class="frame" id={id} data-light={take ? ownLight(p?.light) : undefined}>
+  <p class="cap">
+    <b>{short}</b>
+    <span>{t.kind} · <time datetime={t.dateISO}>{t.date}</time></span>
+    <a class="r" href={t.href} rel={rel}>Read →</a>
+  </p>
+  {take ? (
+    <div class="take">
+      <div class="stay"><p class="pull">{pull}</p></div>
+      <div class="verse">
+        {verse.stanzas.map((st) => (
+          <p class="st">{st.map((l) => <span class="l">{l}</span>)}</p>
+        ))}
+        {verse.all > verse.stanzas.length && <a class="more" href={t.href}>Read the rest →</a>}
+      </div>
+    </div>
+  ) : (
+    <Setting href={t.href} line={t.line ?? t.title} post={p} external={t.external} plain={plain} />
+  )}
+</section>

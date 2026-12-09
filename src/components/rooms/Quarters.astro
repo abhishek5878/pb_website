@@ -1,0 +1,40 @@
+---
+/**
+ * Every project in a room, in the month it started: a year as four quarters. Running work bold
+ * and in the room's colour, stopped work regular and grey; empty months stay empty.
+ */
+import type { Thing } from '../../lib/rooms';
+
+interface Props { things: Thing[]; /** only the newest year (the home page) */ latest?: boolean }
+const { things, latest = false } = Astro.props;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const years = new Map<number, Thing[][]>();
+for (const t of things) {
+  const m = /^([A-Z][a-z]{2}) (\d{4})$/.exec(t.date);
+  if (!m || !t.status) continue;
+  const y = Number(m[2]);
+  if (!years.has(y)) years.set(y, MONTHS.map(() => []));
+  years.get(y)![MONTHS.indexOf(m[1])].push(t);
+}
+const shown = [...years.keys()].sort((a, b) => b - a).slice(0, latest ? 1 : undefined);
+---
+
+{shown.map((y) => (
+  <div class="quarters" role="group" aria-label={`Every project that started in ${y}, in the month it started`}>
+    {[0, 1, 2, 3].map((q) => (
+      <div class="q">
+        <span class="qn">{`Q${q + 1} ${y}`}</span>
+        <div class="mos">
+          {[0, 1, 2].map((k) => (
+            <div class="mo">
+              <span class="m">{MONTHS[q * 3 + k]}</span>
+              {years.get(y)![q * 3 + k].map((t) => (
+                <a href={t.href} class={t.running ? 'on' : 'off'}><b>{t.title}</b><span>{t.status}</span></a>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+))}

@@ -25,6 +25,17 @@ export const ROOMS: { id: RoomId; name: string; href: string }[] = [
   { id: 'desk', name: 'Desk', href: '/desk/' },
 ];
 
+/**
+ * The field a room is set on (src/styles/site.css): pink, dark green, blue. The Study has no colour of
+ * its own yet, so it sits on the board white until he gives it one.
+ */
+export type Field = 'board' | 'studio' | 'study' | 'lab' | 'desk' | 'taste';
+export const FIELD: Record<RoomId, Field> = { studio: 'studio', study: 'study', 'ai-lab': 'lab', desk: 'desk' };
+
+/** The lights a piece can carry (`light` in its frontmatter) that the stylesheet knows how to set. */
+const OWN_LIGHTS = new Set(['hospital']);
+export const ownLight = (light?: string) => (light && OWN_LIGHTS.has(light) ? light : undefined);
+
 const BY_LANE: Record<string, RoomId> = { night: 'studio', build: 'ai-lab', signal: 'desk' };
 const DESK_PROJECTS = new Set(['credit', 'kairos']);
 
@@ -42,6 +53,10 @@ export type Thing = {
   /** projects only */
   status?: Project['status'];
   running?: boolean;
+  /** projects only: the slug, his "why" line, and the project's own public address */
+  slug?: string;
+  why?: string;
+  link?: string;
   post?: Post;
 };
 
@@ -104,6 +119,9 @@ export async function getRooms(): Promise<Map<RoomId, Thing[]>> {
       dateISO: whenISO(p.when),
       status: p.status,
       running: isRunning(p),
+      slug: p.slug,
+      why: p.why,
+      link: p.href,
     });
   }
 

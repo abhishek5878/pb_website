@@ -4,7 +4,6 @@
  * Newsreader italic, then its first three or four lines, his line breaks kept
  * (a wrapped line hangs), then the date and the way in. Two to a spread, like
  * facing pages. Devanagari renders in Tiro Devanagari Hindi under lang="hi".
- * Pointing at a poem that has its own light relights the room in it.
  */
 import type { Post } from '../../../lib/posts';
 import { fmtDate, iso, label } from '../../../lib/posts';
@@ -29,7 +28,7 @@ const items = poems.map((p) => {
   {items.map(({ p, name, stanzas, lang, titleLang }, i) => (
     <li class:list={['poem', i % 2 ? 'recto' : 'verso']}>
       <H class="t" lang={titleLang}>
-        <a href={p.href} class="quiet" data-light={p.light}>{name || fmtDate(p.date)}</a>
+        <a href={p.href} class="quiet">{name || fmtDate(p.date)}</a>
       </H>
       {stanzas.length > 0 && (
         <div class="lines" lang={lang}>
@@ -45,16 +44,6 @@ const items = poems.map((p) => {
     </li>
   ))}
 </ol>
-<!-- A poem with a light of its own (its interlude's) relights the room while it's pointed at,
-     through relight.js by its contract (.strip a[data-light]). Fine pointers only, so a tap
-     on a phone just opens the poem; JS off, nothing changes. -->
-<script is:inline>
-  (function () {
-    if (!matchMedia('(hover: hover) and (pointer: fine)').matches || document.querySelector('.strip')) return;
-    var list = document.currentScript && document.currentScript.previousElementSibling;
-    if (list && list.querySelector('a[data-light]')) list.classList.add('strip');
-  })();
-</script>
 
 <style>
   .poems { row-gap: clamp(3.5rem, 5vw, 5.5rem); }
@@ -63,14 +52,11 @@ const items = poems.map((p) => {
   .recto { grid-column: 7 / 12; }
   .poem {
     position: relative;
-    /* Newsreader for Latin; Devanagari falls through to Tiro (it loads only for Devanagari, by unicode-range) */
-    font-family: 'Newsreader Variable', 'Newsreader', 'Tiro Devanagari Hindi', Georgia, serif;
-    font-optical-sizing: auto;
   }
   .t {
     font-family: inherit;
     font-size: var(--fs-title);
-    font-style: italic;
+
     font-weight: 300;
     line-height: 1.12;
     letter-spacing: -0.01em;

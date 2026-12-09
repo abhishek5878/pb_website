@@ -28,7 +28,7 @@ const grain =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E";
 ---
 
-<Base title="About" light="karwaan">
+<Base title="About">
   <!-- 1. The origin as a path, landing on where he is -->
   <section class="wrap origin" aria-labelledby="about-label">
     <div class="label-row">
@@ -60,11 +60,10 @@ const grain =
         decoding="async"
       />
     </picture>
-    <span class="wash wash--bright" aria-hidden="true"></span>
   </figure>
 
   <!-- 3. The charter, set as a reading on the one raised surface -->
-  <section class="section band" aria-labelledby="charter-label">
+  <section class="section raised charter" aria-labelledby="charter-label">
     <div class="wrap grid">
       <div class="label-row full">
         <h2 id="charter-label">Charter</h2>
@@ -177,7 +176,7 @@ const grain =
     .where { max-width: none; }
   }
 
-  /* 2. the scope band: full bleed, no border, one grain with the moon */
+  /* 2. the scope band: full bleed, no border */
   .scope {
     margin: var(--gap-section) 0 0;
     position: relative;
@@ -193,28 +192,14 @@ const grain =
     object-fit: cover;
     object-position: 50% 22%;
   }
-  /* the photo is a bright scene, so it takes less of the room's light than the moon does */
-  .scope .wash { z-index: 1; }
-  .scope::after {
-    z-index: 2;
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: var(--grain);
-    background-size: 240px 240px;
-    mix-blend-mode: overlay;
-    opacity: 0.07;
-    pointer-events: none;
-  }
   @media (max-width: 719px) {
     .scope { aspect-ratio: 3 / 2; max-height: none; }
     .scope img { object-position: 50% 50%; }
   }
 
   /* 3. the charter: a reading, right of centre, the first line larger */
-  .band .full { grid-column: 1 / -1; }
-  /* the way to /threads/: pink underline on the green, his pairing, as the homepage band does it */
-  .band .label-row a {
+  .charter .full { grid-column: 1 / -1; }
+  .charter .label-row a {
     text-decoration: underline;
     text-decoration-color: var(--accent);
     text-underline-offset: 0.3em;
