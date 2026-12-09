@@ -15,7 +15,7 @@ const ways = [
 ];
 ---
 
-<Base title="Not found">
+<Base title="Not found" signoff={false}>
   <section class="lost wrap grid" aria-labelledby="lost-h">
     <h1 class="code display-xl" id="lost-h">
       <span class="vh">Page not found, </span>404
@@ -32,7 +32,6 @@ const ways = [
           decoding="async"
         />
       </picture>
-      <span class="wash" aria-hidden="true"></span>
     </figure>
     <nav class="ways small" aria-label="Ways back">
       {ways.map(([label, href]) => <a href={href} class="quiet">{label} →</a>)}

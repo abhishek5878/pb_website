@@ -288,10 +288,12 @@ const work = {
   .body :global(figure.diagram) { margin-block: 1.5em 2em; }
   .body :global(figure.diagram svg) { display: block; width: 100%; height: auto; }
   .body :global(figure.diagram figcaption) { font-family: var(--sans); font-size: 0.8rem; color: var(--ink-muted); margin-top: 0.75em; }
-  /* on a phone a diagram takes the whole width, so its smallest words stay readable */
+  /* on a phone a diagram keeps a size its labels can be read at (13.5px and up) and scrolls sideways,
+     from the page's left margin to the screen's right edge */
   @media (max-width: 600px) {
-    .body :global(figure.diagram) { margin-inline: calc(0.5rem - var(--margin)); max-width: none; }
-    .body :global(figure.diagram figcaption) { padding-inline: calc(var(--margin) - 0.5rem); }
+    .body :global(figure.diagram) { margin-inline: calc(-1 * var(--margin)); padding-inline: var(--margin); max-width: none; overflow-x: auto; }
+    .body :global(figure.diagram svg) { width: 520px; max-width: none; }
+    .body :global(figure.diagram figcaption) { position: sticky; left: 0; max-width: calc(100vw - 2 * var(--margin)); }
   }
   /* Hindi in his lines: Tiro Devanagari Hindi, as on the poems */
   .body :global(:lang(hi)) { font-family: var(--hindi); }

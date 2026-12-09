@@ -16,7 +16,7 @@
  */
 import Base from '../../layouts/Base.astro';
 import { me, charter, projects } from '../../data/me';
-import { getWriting, firstLine, inPost, label, fmtDate, iso, type Post } from '../../lib/posts';
+import { getWriting, firstLine, inPost, label, fmtDate, iso, LANE_LABEL, type Post } from '../../lib/posts';
 import { workEntries, projectHref, whenISO } from '../work/_work';
 import { THREADS } from '../../data/threads';
 import start from '../../data/start.json';
@@ -97,7 +97,7 @@ const plural = (n: number, one: string, many: string) => `${count(n)} ${n === 1 
             <a href={post.href} class="name">{label(post)}</a>
             <span class="small muted">
               <time class="mono" datetime={iso(post.date)}>{fmtDate(post.date)}</time>
-              {post.lane && <span class="mono">({post.lane})</span>}
+              {post.lane && <span class="mono">({LANE_LABEL[post.lane]})</span>}
             </span>
           </p>
           <blockquote class="q" cite={`https://vyas.garden${post.href}`}><p>{line}</p></blockquote>

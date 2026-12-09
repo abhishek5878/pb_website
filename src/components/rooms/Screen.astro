@@ -1,25 +1,16 @@
 ---
 /**
- * A project shown as itself: its real screen (src/data/screens.ts).
- * `lead` (the home page): the tall capture, which travels down the product while you point at it.
- * Otherwise the product's pages side by side when it has them, else its one still.
+ * A project shown as itself: its real screen (src/data/screens.ts). Running work in full colour;
+ * a stopped project's screen is grey and held smaller, so live work is the largest thing in the room.
  * "This site" is this site inside itself: a still, and the live page over it once it answers.
  */
-import { getEntry } from 'astro:content';
 import type { Thing } from '../../lib/rooms';
-import { SCREENS, type Shot } from '../../data/screens';
+import { SCREENS } from '../../data/screens';
 
-interface Props { thing: Thing; lead?: boolean; class?: string }
-const { thing: t, lead = false, class: cls } = Astro.props;
+interface Props { thing: Thing; class?: string }
+const { thing: t, class: cls } = Astro.props;
 const s = SCREENS[t.slug ?? ''] ?? {};
-const out = t.link ?? t.href;
-/* a caption is a line from the project's own page; it shows only while it is still there */
-const page = t.slug ? await getEntry('work', t.slug) : undefined;
-const flat = (x: string) => x.replace(/[*_\\]/g, '').replace(/\s+/g, ' ');
-const body = flat(page?.body ?? '');
-const caption = (shot: Shot) => (shot.caption && body.includes(flat(shot.caption)) ? shot.caption : undefined);
-const trio = !lead && s.shots && s.shots.length > 0;
-const one = lead ? s.strip ?? s.still : s.still ?? s.strip;
+const out = (t.link ?? t.href) + (s.still?.path ?? '');
 ---
 
 {s.self ? (
@@ -27,21 +18,9 @@ const one = lead ? s.strip ?? s.still : s.still ?? s.strip;
     <a class="glass" href={t.href} data-self="/?mini=1"><span class="sr">This site, inside itself</span></a>
     <figcaption><b>{t.title}</b><span>{t.status} · {t.date}</span><p>{t.line}</p></figcaption>
   </figure>
-) : trio ? (
-  <figure class:list={['screen', cls]}>
-    <div class="trio">
-      {s.shots!.map((shot) => (
-        <figure>
-          <a class="glass" href={out + (shot.path ?? '')} rel="external"><img src={shot.src} alt={shot.alt} loading="lazy" /></a>
-          {caption(shot) && <figcaption>{caption(shot)}</figcaption>}
-        </figure>
-      ))}
-    </div>
-    <figcaption><b>{t.title}</b><span>{t.status} · {t.date}</span><p>{t.line}</p></figcaption>
-  </figure>
-) : one ? (
+) : s.still ? (
   <figure class:list={['screen', { stopped: !t.running }, cls]}>
-    <a class="glass" href={out} rel="external" data-travel={one === s.strip ? '' : undefined}><img src={one.src} alt={one.alt} loading="lazy" /></a>
+    <a class="glass" href={out} rel="external"><img src={s.still.src} alt={s.still.alt} loading="lazy" /></a>
     <figcaption><b>{t.title}</b><span>{t.status} · {t.date}</span><p>{t.line}</p></figcaption>
   </figure>
 ) : null}

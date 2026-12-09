@@ -65,7 +65,7 @@ const screenOf = (t: Thing) => (t.slug ? SCREENS[t.slug] : undefined);
     {groups.map((g) =>
       'projects' in g ? (
         <div class="flow">
-          {g.projects.map((t) => (screenOf(t) ? <Screen thing={t} class={screenOf(t)!.shots ? 'f-full' : 'f-screen'} /> : <Plate thing={t} />))}
+          {g.projects.map((t) => (screenOf(t) ? <Screen thing={t} class={t.status === 'live' ? 'f-live' : 'f-screen'} /> : <Plate thing={t} />))}
         </div>
       ) : (
         <Frame thing={g.piece} id={anchor(g.piece)} />

@@ -34,6 +34,8 @@ interface Props {
   room?: Field;
   /** The home page and the rooms: main holds full-width bands. */
   bands?: boolean;
+  /** False where the page already shows the whiteboard (the 404), so the footer does not show it again. */
+  signoff?: boolean;
 }
 
 const SITE = 'https://vyas.garden';
@@ -41,7 +43,7 @@ const SITE = 'https://vyas.garden';
    description is his own one-liner, so search results say who he is.
    Each post brings its own card (src/pages/og/[id].png.ts). */
 const scott = me.epigraph.image;
-const { title, description = `${me.name}. ${me.interests} ${me.where}`, image = scott.jpg, canonical: canonicalProp, room = 'board', bands = false } = Astro.props;
+const { title, description = `${me.name}. ${me.interests} ${me.where}`, image = scott.jpg, canonical: canonicalProp, room = 'board', bands = false, signoff = true } = Astro.props;
 const isScott = image === scott.jpg;
 const imageSize = Astro.props.imageSize ?? (isScott ? { width: scott.width, height: scott.height } : { width: 1200, height: 630 });
 const imageAlt = Astro.props.imageAlt ?? (isScott ? scott.alt : undefined);
@@ -134,7 +136,7 @@ const person = {
     <slot name="head" />
   </head>
   <body>
-    <header class="top" data-in={inField}>
+    <header class:list={['top', { reads: !bands }]} data-in={inField}>
       <a class="me" href="/" aria-label="Abhishek, home">{me.name}</a>
       <nav class="rooms" aria-label="Rooms">
         {rooms.map((r) => (
@@ -156,7 +158,7 @@ const person = {
     <footer class="end" data-room="board">
       <div class="in">
         <!-- Michael Scott everywhere: off the home page, the whiteboard signs each page off -->
-        {!isHome && (
+        {!isHome && signoff && (
           <a class="signoff" href="/">
             <img src={scott.jpg} width={scott.width} height={scott.height} loading="lazy" alt={scott.alt} />
             <span>{`${me.epigraph.lines[0]} ${me.epigraph.lines[1]}`}</span>

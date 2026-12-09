@@ -14,8 +14,14 @@ import { LANES } from '../content.config';
 export type Kind = CollectionEntry<'posts'>['data']['kind'];
 export type Lane = (typeof LANES)[number];
 
-/** The three lanes of /writing/, in the order the filter shows them. */
-export const LANE_LABEL: Record<Lane, string> = { night: 'Night', signal: 'Signal', build: 'Build' };
+/**
+ * A lane is shown by the name of the room it belongs to (his ruling, 9 Dec 2026): night is the
+ * Studio, signal the Desk, build the AI Lab. The lane ids stay as they are, in frontmatter and in
+ * /writing/'s #night, #signal and #build.
+ */
+export const LANE_LABEL: Record<Lane, string> = { night: 'Studio', signal: 'Desk', build: 'AI Lab' };
+/** The lanes in the rooms' order (src/lib/rooms.ts): Studio, AI Lab, Desk. */
+export const LANE_ORDER: Lane[] = ['night', 'build', 'signal'];
 export { LANES };
 
 export type Post = {
@@ -39,7 +45,8 @@ export type Post = {
   pull: string[];
   /** Poems: the relight preset an interlude uses (src/styles/light.css). */
   light?: string;
-  /** The lane on /writing/. A WASP Signal issue without one counts as signal. */
+  /** The lane, which decides the room. A WASP Signal issue without one counts as signal; a post
+   *  fetched from his own Substack counts as night (the Studio), his ruling of 9 Dec 2026. */
   lane?: Lane;
   source: 'site' | 'substack' | 'letterboxd';
   sourceName?: string;
@@ -114,7 +121,7 @@ export async function getPosts(): Promise<Post[]> {
         images: [],
         tags: [],
         pull: [],
-        lane: p.sourceName === 'WASP Signal' ? 'signal' : undefined,
+        lane: p.sourceName === 'WASP Signal' ? 'signal' : 'night',
         source: 'substack',
         sourceName: p.sourceName,
         href: p.url,

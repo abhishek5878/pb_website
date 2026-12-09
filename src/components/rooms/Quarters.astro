@@ -1,7 +1,8 @@
 ---
 /**
- * Every project in a room, in the month it started: a year as four quarters. Running work bold
- * and in the room's colour, stopped work regular and grey; empty months stay empty.
+ * Every project in a room, in the month it started: a year as quarters. Running work bold and in
+ * the room's colour, stopped work regular and grey; empty months stay empty. The record starts at
+ * the first quarter that holds a project, so his sentence never sits over an empty one.
  */
 import type { Thing } from '../../lib/rooms';
 
@@ -16,12 +17,19 @@ for (const t of things) {
   if (!years.has(y)) years.set(y, MONTHS.map(() => []));
   years.get(y)![MONTHS.indexOf(m[1])].push(t);
 }
-const shown = [...years.keys()].sort((a, b) => b - a).slice(0, latest ? 1 : undefined);
+const all = [...years.keys()].sort((a, b) => b - a);
+const shown = all.slice(0, latest ? 1 : undefined);
+const earliest = all[all.length - 1];
+/** The quarters of a year to show: all four, except that the first year shown here starts where the work does. */
+const quartersOf = (y: number) => {
+  const first = y === earliest || latest ? Math.floor(years.get(y)!.findIndex((mo) => mo.length > 0) / 3) : 0;
+  return [0, 1, 2, 3].filter((q) => q >= first);
+};
 ---
 
 {shown.map((y) => (
-  <div class="quarters" role="group" aria-label={`Every project that started in ${y}, in the month it started`}>
-    {[0, 1, 2, 3].map((q) => (
+  <div class="quarters" style={`--n: ${quartersOf(y).length}`} role="group" aria-label={`Every project that started in ${y}, in the month it started`}>
+    {quartersOf(y).map((q) => (
       <div class="q">
         <span class="qn">{`Q${q + 1} ${y}`}</span>
         <div class="mos">

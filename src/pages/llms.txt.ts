@@ -149,7 +149,7 @@ export const GET: APIRoute = async () => {
       : []),
     '',
     '## Writing',
-    `Every post by year, filterable by lane: ${SITE}/writing/ (lanes: Night, personal and poems; Signal, venture notes; Build, things he built). One tab per kind: ${wTabs.map((t) => `${t.label} (${t.n}) ${SITE}${t.href}`).join(', ')}.`,
+    `Every post by year, filterable by room: ${SITE}/writing/ (rooms: Studio, personal and poems; AI Lab, things he built; Desk, venture notes). One tab per kind: ${wTabs.map((t) => `${t.label} (${t.n}) ${SITE}${t.href}`).join(', ')}.`,
     ...writing.slice(0, 20).map((p) => `- ${fmtDate(p.date)}: ${label(p)}${lane(p)} ${new URL(p.href, SITE).href}`),
     ...(poems.length ? ['', `Poems (${SITE}/writing/poems/), with each one's first line:`, ...poems.map((p) => `- ${label(p)} (${fmtDate(p.date)}): ${quoted(openingLine(p))} ${new URL(p.href, SITE).href}`)] : []),
     '',

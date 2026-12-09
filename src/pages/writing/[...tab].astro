@@ -26,7 +26,7 @@ import Base from '../../layouts/Base.astro';
 import Tabs from './_tabs/Tabs.astro';
 import Poems from './_tabs/Poems.astro';
 import { me, links } from '../../data/me';
-import { getWriting, label, fmtDate, fmtDay, iso, LANES, LANE_LABEL, type Post } from '../../lib/posts';
+import { getWriting, label, fmtDate, fmtDay, iso, LANE_ORDER, LANE_LABEL, type Post } from '../../lib/posts';
 import { inWriting, writingTabs, WRITING_TABS, type WritingTab } from './_writing';
 
 export async function getStaticPaths() {
@@ -47,11 +47,11 @@ const recent = isAll ? pieces.slice(0, 5) : [];
 const { setup, punch } = me.writesAbout;
 
 /** The lanes with something in them, and how many. On a kind's tab, only when there's a choice. */
-const lanesHere = LANES.map((id) => ({ id, label: LANE_LABEL[id], n: pieces.filter((p) => p.lane === id).length })).filter((l) => l.n > 0);
+const lanesHere = LANE_ORDER.map((id) => ({ id, label: LANE_LABEL[id], n: pieces.filter((p) => p.lane === id).length })).filter((l) => l.n > 0);
 const lanes = isAll || lanesHere.length > 1 ? lanesHere : [];
 
 /** Small tags after a title: its lane, its kind when it isn't an essay (and the tab isn't the kind), and his own tags. */
-const tagsOf = (p: Post) => [...new Set([p.lane, p.kind !== 'essay' && isAll ? p.kind : undefined, ...p.tags].filter(Boolean))] as string[];
+const tagsOf = (p: Post) => [...new Set([p.lane && LANE_LABEL[p.lane], p.kind !== 'essay' && isAll ? p.kind : undefined, ...p.tags].filter(Boolean))] as string[];
 
 /* grouped by year, newest first, in order; each year knows its lanes so a filter can hide it */
 const years: { year: number; items: Post[]; lanes: string }[] = [];
@@ -99,7 +99,7 @@ for (const y of years) y.lanes = [...new Set(y.items.map((p) => p.lane).filter(B
               <a href={p.href} class="t" rel={p.external ? 'external' : undefined}>{label(p)}</a>
               <span class="meta">
                 <time class="mono" datetime={iso(p.date)}>{fmtDate(p.date)}</time>
-                {p.lane && <span class="tags mono">({p.lane})</span>}
+                {p.lane && <span class="tags mono">({LANE_LABEL[p.lane]})</span>}
               </span>
             </p>
           </li>
@@ -118,7 +118,7 @@ for (const y of years) y.lanes = [...new Set(y.items.map((p) => p.lane).filter(B
       </div>
 
       {lanes.length > 0 && (
-        <nav class="lanes" aria-label="Lanes">
+        <nav class="lanes" aria-label="Rooms">
           <a href="#all" data-lane="all">All <span class="n mono">{pieces.length}</span></a>
           {lanes.map((l) => (
             <a href={`#${l.id}`} data-lane={l.id}>{l.label} <span class="n mono">{l.n}</span></a>

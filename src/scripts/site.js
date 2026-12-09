@@ -8,7 +8,6 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const live = root.classList.contains('live');
   const mini = root.classList.contains('mini');
-  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   try { sessionStorage.setItem('vg-board', '1'); } catch (e) {}
   if (mini) { try { if (parent !== window) parent.postMessage('vg-mini', '*'); } catch (e) {} }
@@ -71,10 +70,6 @@
   }
 
   /* ---- 3. Screens ---- */
-  if (!fine && !mini && !calm && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('auto', e.isIntersecting)), { threshold: 0.6 });
-    $$('.glass[data-travel]').forEach((g) => io.observe(g));
-  }
   /* this site inside itself: the still is always there; the live page is laid over it only once it has answered */
   const self = $('.self .glass[data-self]');
   if (self && !mini) {

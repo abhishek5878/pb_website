@@ -1,7 +1,8 @@
 ---
 /**
- * A made thing with no screen says so, and holds his line instead. Running work in the room's
- * colour, stopped work in grey.
+ * A made thing with no screen: a box that holds his line instead. Running work in the room's
+ * colour, stopped work in grey. That it has no public screen is said to screen readers only; to
+ * the eye the box without a picture already says it.
  */
 import type { Thing } from '../../lib/rooms';
 import { NOT_SHOWN } from '../../data/screens';
@@ -12,7 +13,7 @@ const tagged = !(t.slug && NOT_SHOWN.has(t.slug));
 ---
 
 <a class:list={['plate', { off: !t.running }, cls]} href={t.href}>
-  {tagged ? <span class="tag">No public screen</span> : <span class="tag sr">{t.title}</span>}
+  {tagged && <span class="sr">No public screen. </span>}
   <p class="line">{t.line}</p>
   {t.why && <p class="why">{t.why}</p>}
   <span class="meta"><b>{t.title}</b> {t.status} · {t.date}</span>

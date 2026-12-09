@@ -6,7 +6,8 @@
  * A room shows only what was made in it, never what he plans to do there. Rooms
  * read the collections that already exist; nothing moves URL:
  * - writing by lane: night → Studio, build → AI Lab, signal → Desk
- *   (his mapping, 9 Dec 2026; a piece with no lane stays only on /writing/);
+ *   (his mapping, 9 Dec 2026; a local piece with no lane stays only on /writing/, a post fetched
+ *   from his own Substack counts as night);
  * - Making (photos, videos, mixes, trips) → Studio;
  * - book posts → Study;
  * - projects → AI Lab, except the investing work (Katha, Kairos) → Desk.
@@ -131,7 +132,8 @@ export async function getRooms(): Promise<Map<RoomId, Thing[]>> {
     const lines = new Map<string, Thing>();
     for (const t of [...list].reverse()) {
       if (!t.line) continue;
-      if (lines.has(t.line)) t.line = undefined;
+      /* the newer issue then carries its own subtitle, which is his too */
+      if (lines.has(t.line)) t.line = t.post?.subtitle || undefined;
       else lines.set(t.line, t);
     }
   }

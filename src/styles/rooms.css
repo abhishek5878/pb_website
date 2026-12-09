@@ -120,7 +120,7 @@ main button { font: inherit; color: inherit; background: none; border: 0; paddin
 
 /* ---------- AI Lab: his sentence over the year it describes, then the screens ---------- */
 .say { font-size: clamp(40px, 7.7vw, 112px); font-weight: 700; letter-spacing: -0.055em; line-height: 0.92; color: var(--hot); max-width: 11.5em; }
-.quarters { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 44px; border-top: 1.5px solid var(--ink); }
+.quarters { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); margin-top: 44px; border-top: 1.5px solid var(--ink); }
 .q { border-left: 1.5px solid var(--ink); padding: 8px 0 0 12px; }
 .q:first-child { border-left: 0; padding-left: 0; }
 .qn { font-size: 13px; font-weight: 700; }
@@ -139,10 +139,6 @@ main button { font: inherit; color: inherit; background: none; border: 0; paddin
 .screen { margin: 0; min-width: 0; }
 .glass { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #000; position: relative; }
 .glass img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
-/* a screen travels down through the real product while you point at it; on a phone, while it is in view */
-.glass[data-travel]:hover img { object-position: 50% 100%; transition: object-position 16s linear; }
-.glass.auto img { animation: travel 26s linear infinite alternate; }
-@keyframes travel { 0%, 12% { object-position: 50% 0; } 88%, 100% { object-position: 50% 100%; } }
 .screen figcaption { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; padding-top: 10px; font-size: 13px; }
 .screen figcaption b { font-weight: 700; }
 .screen figcaption p { grid-column: 1 / -1; font-size: 16px; }
@@ -154,9 +150,8 @@ main button { font: inherit; color: inherit; background: none; border: 0; paddin
 .stopped img { filter: grayscale(1) contrast(1.08); }
 .side .stopped { width: 62%; }
 
-/* a made thing with no screen says so, and holds his line instead */
+/* a made thing with no screen: a box that holds his line instead */
 .plate { display: flex; flex-direction: column; border: 1.5px solid currentColor; padding: 14px 18px 16px; min-height: 230px; min-width: 0; }
-.plate .tag { font-size: 12px; font-weight: 700; }
 .plate .line { font-size: clamp(22px, 2.5vw, 36px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.04; margin-top: auto; padding-top: 40px; color: var(--hot); }
 .plate .why { font-size: 15px; line-height: 1.3; margin-top: 10px; }
 .plate .meta { font-size: 13px; margin-top: 14px; }
@@ -168,10 +163,6 @@ main button { font: inherit; color: inherit; background: none; border: 0; paddin
 .things { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 56px var(--g); margin-top: 88px; }
 .c12 { grid-column: span 12; } .c7 { grid-column: span 7; } .c6 { grid-column: span 6; } .c5 { grid-column: span 5; } .c4 { grid-column: span 4; } .c3 { grid-column: span 3; }
 .stack { display: grid; gap: var(--g); }
-.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g); }
-.trio figure { margin: 0; }
-.trio figcaption { font-size: 14px; padding-top: 8px; }
-.trio + figcaption, .screen > .cap { padding-top: 18px; }
 .lines { margin-top: 88px; }
 .lines .frame { padding-bottom: clamp(56px, 9vh, 96px); }
 .first-line { font-size: clamp(28px, 4.6vw, 66px); font-weight: 700; letter-spacing: var(--tight); line-height: 0.98; max-width: 17em; display: block; margin-top: clamp(28px, 5vh, 48px); }
@@ -270,16 +261,12 @@ form button { background: var(--ink); color: var(--ground); font: 700 14px var(-
 
   .mo a { font-size: 14px; margin-bottom: 10px; }
   .screens { grid-template-columns: 1fr; gap: 32px; margin-top: 48px; }
-  .side .stopped { width: 100%; }
-  .plate { min-height: 200px; }
+  .plate { min-height: 168px; }
   .plate .line { font-size: 25px; }
   .things { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 56px; }
   .things .screen { margin: 12px 0 20px; }
   .stack { gap: 20px; }
   .c12, .c7, .c6, .c5, .c4, .c3, .m12 { grid-column: auto; }
-  .trio { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--m)); padding: 0 var(--m); scroll-padding-left: var(--m); scrollbar-width: none; }
-  .trio::-webkit-scrollbar { display: none; }
-  .trio figure { scroll-snap-align: start; }
   .lines { margin-top: 56px; }
   .first-line { font-size: 8.2vw; }
   .deskrow, .desk .lines { grid-template-columns: minmax(0, 1fr); }
@@ -304,7 +291,7 @@ form button { background: var(--ink); color: var(--ground); font: 700 14px var(-
 /* ---------- anything a thumb has to hit is 44px tall ---------- */
 @media (max-width: 760px), (pointer: coarse) {
   .bar:not(.has-index), .cap { align-items: center; }
-  .bar > a, .cap a, .more, .index a, .mail { display: inline-flex; align-items: center; min-height: 44px; }
+  .bar > a, .bar nav a, .cap a, .more, .index a, .mail { display: inline-flex; align-items: center; min-height: 44px; }
   .mo a { padding: 7px 0; margin-bottom: 2px; min-height: 44px; }
   input, textarea { padding: 12px 0; min-height: 44px; }
   form button { padding: 15px 26px; }
@@ -323,14 +310,17 @@ form button { background: var(--ink); color: var(--ground); font: 700 14px var(-
 .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 56px var(--g); margin-top: 88px; }
 .flow > * { min-width: 0; margin: 0; }
 .flow > .plate { flex: 5 1 300px; }
-.flow > .f-screen { flex: 7 1 520px; max-width: 62%; }
-.flow > .f-full { flex: 1 1 100%; }
+/* live work is the largest thing in the room; other running work a size down; a stopped project's screen is held at a plate's width */
+.flow > .f-live { flex: 7 1 520px; max-width: 62%; }
+.flow > .f-screen { flex: 5 1 400px; max-width: 50%; }
+.flow > .stopped { flex: 0 1 340px; max-width: 340px; }
 .bar + .flow, .frame + .flow { margin-top: 0; }
 .flow + .frame { margin-top: 88px; }
 .room > .frame:last-child { padding-bottom: 0; }
 @media (max-width: 760px) {
   .flow { gap: 20px; margin-top: 56px; }
-  .flow > .f-screen { max-width: none; flex-basis: 100%; }
+  .flow > .f-live, .flow > .f-screen { max-width: none; flex-basis: 100%; }
+  .flow > .stopped { flex-basis: 62%; max-width: 62%; }
   .flow > .plate { flex-basis: 100%; }
   .flow + .frame { margin-top: 56px; }
 }
