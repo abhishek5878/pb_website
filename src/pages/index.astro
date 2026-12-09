@@ -20,6 +20,7 @@ import Ask from '../components/rooms/Ask.astro';
 import { me, now } from '../data/me';
 import { works } from '../data/taste';
 import { SCREENS } from '../data/screens';
+import { OWN_SETTING } from '../components/rooms/settings';
 import { openRooms, ownLight } from '../lib/rooms';
 
 const rooms = await openRooms();
@@ -28,10 +29,15 @@ const studio = room('studio');
 const lab = room('ai-lab');
 const desk = room('desk');
 
-/* Studio: the newest piece, whole width; then the next beside a poem that has a pull line. */
+/* Studio: the newest piece leads, whole width, in its own setting if it has one. When it has none,
+   the newest piece that does have one follows at full size, so a plain post never pushes the set
+   pieces off the page. Then a piece whose setting fits half the width, beside a poem with a pull line. */
 const pieces = (studio?.things ?? []).filter((t) => t.post && t.post.kind !== 'poem');
+const own = (t: (typeof pieces)[number]) => OWN_SETTING[t.post?.id ?? ''];
 const lead = pieces[0];
-const second = pieces[1];
+const feature = lead && !own(lead) ? pieces.find((t) => t !== lead && own(t) && !own(t)!.half) : undefined;
+const rest = pieces.filter((t) => t !== lead && t !== feature);
+const second = rest.find((t) => own(t)?.half) ?? rest[0];
 const poem = (studio?.things ?? []).find((t) => t.post?.kind === 'poem' && t.post.pull.length > 0);
 const short = (t: NonNullable<typeof second>) => (t.post?.id === '2026-08-21-4042-forty-is-the-answer-for-everything' ? '40>42' : t.title);
 
@@ -66,6 +72,12 @@ const img = me.epigraph.image;
       <div class="bar"><h2 id="studio-h">Studio</h2><a href={studio.href}>All {studio.things.length} →</a></div>
       <p class="cap"><b>{lead.title}</b><span>{lead.kind} · <time datetime={lead.dateISO}>{lead.date}</time></span></p>
       <div class="lead"><Setting href={lead.href} line={lead.line ?? lead.title} post={lead.post} external={lead.external} /></div>
+      {feature && (
+        <div class="next">
+          <p class="cap rule"><b>{feature.title}</b><span>{feature.kind} · <time datetime={feature.dateISO}>{feature.date}</time></span></p>
+          <div class="lead"><Setting href={feature.href} line={feature.line ?? feature.title} post={feature.post} external={feature.external} /></div>
+        </div>
+      )}
       {(second || poem) && (
         <div class:list={['pair', { solo: !(second && poem) }]}>
           {second && (

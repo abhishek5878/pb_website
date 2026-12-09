@@ -299,6 +299,7 @@ form button { background: var(--ink); color: var(--ground); font: 700 14px var(-
 
 /* ---------- the real site: what the comp's fixed pages did by hand, done for any number of things ---------- */
 .lead { margin-top: 28px; }
+.studio .next { margin-top: clamp(64px, 10vh, 104px); }
 .s-plain .first-line { margin-top: 0; }
 .pair.solo, .screens.solo { grid-template-columns: minmax(0, 1fr); }
 .deskrow { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }

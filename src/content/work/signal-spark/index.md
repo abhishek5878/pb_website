@@ -4,7 +4,6 @@ links:
   - { label: "What we keep, in plain words", url: "https://signal-spark-eta.vercel.app/notice", kind: page }
   - { label: "Signal Studio, Iti's practice", url: "https://signalstudio.in", kind: page }
 examples:
-  - { src: ./shot-1.png, caption: "The way in. Only you can open it, nothing you write is read, and the crisis lines sit along the bottom of every screen.", url: "https://signal-spark-eta.vercel.app/login" }
   - { src: ./shot-2.png, caption: "Where every visit is allowed to end.", url: "https://signal-spark-eta.vercel.app/for-now" }
 updated: 2026-11-24
 ---
