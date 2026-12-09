@@ -125,13 +125,15 @@ const relight = (id) => {
 
 const KIND_LABEL = { film: 'Films', show: 'Shows', music: 'Music', book: 'Books', person: 'People' };
 const STATUSES = ['live', 'in use', 'building', 'paused', 'stopped', 'shipped'];
-/* The lanes of /writing/ (src/content.config.ts LANES): none, or one of the three. */
+/* The lanes of /writing/ (src/content.config.ts LANES): none, or one of the three, shown by the
+   room each belongs to and in the rooms' order (src/lib/posts.ts LANE_LABEL). The values stay. */
 const LANES = [
   { value: '', label: 'none' },
-  { value: 'night', label: 'night' },
-  { value: 'signal', label: 'signal' },
-  { value: 'build', label: 'build' },
+  { value: 'night', label: 'Studio' },
+  { value: 'build', label: 'AI Lab' },
+  { value: 'signal', label: 'Desk' },
 ];
+const laneLabel = (v) => LANES.find((l) => l.value === v)?.label;
 
 /* ---------- pieces ---------- */
 
@@ -984,7 +986,7 @@ function composer({ existing = null, draftKey = null } = {}) {
 
   /* ---- More: the date, the lane, the light, pull lines, draft ---- */
   function paintMore(rebuild = false) {
-    moreSum.textContent = [st.lane || null, fmtDate(st.date), st.draft && 'draft'].filter(Boolean).join(' · ');
+    moreSum.textContent = [(st.lane && laneLabel(st.lane)) || null, fmtDate(st.date), st.draft && 'draft'].filter(Boolean).join(' · ');
     if (!rebuild) return;
     const inner = more.lastChild;
     keepFocus(() =>
@@ -992,7 +994,7 @@ function composer({ existing = null, draftKey = null } = {}) {
         ...[
           st.type === 'photo' && field('Title', text('title'), { optional: true }),
           field('Date', one('date', () => h('input', { type: 'date', value: st.date, required: true, onChange: (e) => { st.date = e.target.value; changed(); paintMore(); } }))),
-          group('Lane', one('lane', () => pills('lane', LANES, st.lane, (v) => { st.lane = v; st.lanePicked = true; changed(); paintMore(); }))),
+          group('Room', one('lane', () => pills('lane', LANES, st.lane, (v) => { st.lane = v; st.lanePicked = true; changed(); paintMore(); }))),
           st.type !== 'poem' && group('Light', lightCtl(), { optional: true }),
           st.type !== 'poem' && field('Pull lines', pullCtl(), { optional: true }),
           h('label', { class: 'check' }, one('draft', () => h('input', { type: 'checkbox', checked: st.draft, onChange: (e) => { st.draft = e.target.checked; changed(); paintMore(); } })), 'Draft (not on the site yet)'),
