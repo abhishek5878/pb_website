@@ -159,7 +159,11 @@ export const getFilms = async () => (await getPosts()).filter((p) => p.source ==
 export function firstLine(p: Post): string {
   const body = p.raw?.body;
   if (!body) return p.excerpt ?? '';
-  const t = plain(body);
+  /* his first sentence starts in his first paragraph: an epigraph (a blockquote), a heading,
+     an image or a comment before it is not his line */
+  const paras = body.replace(/<!--[\s\S]*?-->/g, '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  const first = paras.find((x) => !/^(>|#|!\[|<)/.test(x)) ?? body;
+  const t = plain(first);
   const re = /[.?!]["”’)]*(?=\s+[A-Z“"‘(])/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(t))) {

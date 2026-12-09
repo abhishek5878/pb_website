@@ -9,33 +9,28 @@
 import Base from '../layouts/Base.astro';
 import Circle from '../components/Circle.astro';
 import Strip from '../components/Strip.astro';
-import { me, links, projects, ask } from '../data/me';
+import { me, links, ask } from '../data/me';
 import { works } from '../data/taste';
-import { getWriting, firstLine, fmtDate, iso } from '../lib/posts';
-import { workEntries, pagePath } from './work/_work';
-import { THREADS } from '../data/threads';
+import { firstLine, fmtDate, iso } from '../lib/posts';
 import start from '../data/start.json';
 import { getLog, KIND_LABEL, ratingText } from '../lib/log';
-import { getMaking } from './making/_making';
-import { getBooks } from './books/_books';
-import { inWriting } from './writing/_writing';
+import { openRooms } from '../lib/rooms';
 
-/* Writing's own: photos, videos and music live in Making, books in Books (src/pages/writing/_writing.ts) */
-const writing = (await getWriting()).filter(inWriting);
-const making = await getMaking();
-const books = await getBooks();
 /** The address only ever appears assembled by JS (Base), so scrapers reading the HTML miss it. */
 const [mailUser, mailDomain] = me.email.split('@');
-/** His own pieces, first lines; Substack subtitles aren't first lines. */
-const pieces = writing.filter((p) => p.source === 'site').slice(0, 2);
-const poem = writing.find((p) => p.kind === 'poem' && p.pull.length > 0);
+/* The rooms that hold something, in the sheet's order */
+const rooms = await openRooms();
+const room = (id: string) => rooms.find((r) => r.id === id);
+const studio = room('studio');
+const lab = room('ai-lab');
+const desk = room('desk');
+/** The Studio's two newest pieces of his own, as first lines; Substack subtitles aren't first lines. */
+const pieces = (studio?.things ?? []).map((t) => t.post).filter((p): p is NonNullable<typeof p> => !!p && p.source === 'site' && p.kind !== 'poem').slice(0, 2);
+const poem = (studio?.things ?? []).map((t) => t.post).find((p) => p && p.kind === 'poem' && p.pull.length > 0);
+/** AI Lab: what's running, five at most. Desk: its projects, then its newest pieces, four at most. */
+const labNow = (lab?.things ?? []).filter((t) => t.running).slice(0, 5);
+const deskNow = [...(desk?.things ?? []).filter((t) => t.running), ...(desk?.things ?? []).filter((t) => !t.status)].slice(0, 4);
 
-/** The running work: live, in use, building. Five at most; the rest is /work/. */
-const RUNNING: readonly string[] = ['live', 'in use', 'building'];
-const running = projects.filter((p) => RUNNING.includes(p.status)).slice(0, 5);
-/** A running name opens its own page once the writer's entry exists; until then, its place on /work/. */
-const entries = await workEntries();
-const workHref = (p: (typeof projects)[number]) => (entries.has(p.slug) ? pagePath(p.slug) : (p.href ?? `/work/#${p.slug}`));
 
 const img = me.epigraph.image;
 
@@ -52,15 +47,11 @@ const startCount = [
   nWord(start.thread ? 1 : 0, 'thread', 'threads'),
 ].join(', ');
 const doors: { label: string; href: string; n?: number; note?: string; rel?: string }[] = [
-  { label: 'Work', href: '/work/', n: projects.length },
-  { label: 'Threads', href: '/threads/', n: THREADS.length },
+  /* the rooms first, each once it holds something; then Taste, beside them; then the newsletter */
+  ...rooms.map((r) => ({ label: r.name, href: r.href, n: r.things.length })),
   { label: 'Taste', href: '/taste/', n: works.length },
-  { label: 'Writing', href: '/writing/', n: writing.length },
-  ...(books.count > 0 ? [{ label: 'Books', href: '/books/', n: books.count }] : []),
-  /* only once there's something in it: photos, videos, music, trips */
-  ...(making.count > 0 ? [{ label: 'Making', href: '/making/', n: making.count }] : []),
   { label: 'Newsletter', href: links.substack, note: 'on Substack', rel: 'me' },
-];
+]
 ---
 
 <Base>
@@ -140,74 +131,30 @@ const doors: { label: string; href: string; n?: number; note?: string; rel?: str
     </div>
   </section>
 
-  <!-- 2. Taste: the line and the moon -->
-  <section class="section wrap" aria-labelledby="taste-label">
-    <div class="label-row">
-      <h2 id="taste-label">Taste</h2>
-      <a href="/taste/" class="quiet">All <span class="mono">{works.length}</span> →</a>
-    </div>
-    <div class="grid taste-row">
-      <figure class="consume">
-        <blockquote class="lead title">“{me.tasteLead.text}”</blockquote>
-        <figcaption class="small muted">{me.tasteLead.by}</figcaption>
-      </figure>
-      <Circle class="moon" />
-    </div>
-  </section>
-
-  <!-- 3. Work: the band -->
-  <section class="section band" aria-labelledby="work-label">
-    <div class="wrap">
+  <!-- 2–4. The rooms (src/lib/rooms.ts): his own structure, each showing only what was made in it -->
+  {studio && (
+    <section class="section wrap" aria-labelledby="studio-label">
       <div class="label-row">
-        <h2 id="work-label">Work</h2>
-        <a href="/work/" class="quiet">All <span class="mono">{projects.length}</span> →</a>
+        <h2 id="studio-label"><a href={studio.href} class="quiet">Studio</a></h2>
+        <a href={studio.href} class="quiet">All <span class="mono">{studio.things.length}</span> →</a>
       </div>
-      <p class="lead title obsession">{me.obsession.replace('pick up', 'pick up')}</p>
-      <ol class="running grid" role="list">
-        {running.map((p) => (
-          <li>
-            <p class="head">
-              <a href={workHref(p)} class="quiet name">{p.name}</a>
-              <span class="small muted">{p.status}</span>
-              <span class="mono muted">{p.when}</span>
+      <div class="pieces grid">
+        {pieces.map((p, i) => (
+          <article class:list={['piece', i % 2 ? 'r' : 'l']}>
+            <a href={p.href} class="quiet">
+              <p class="title-lit">{firstLine(p)}</p>
+            </a>
+            <p class="small label">
+              <span class="muted">{p.title}</span>
+              <time class="mono" datetime={iso(p.date)}>{fmtDate(p.date)}</time>
             </p>
-            <p class="lit line">{p.line}</p>
-          </li>
+          </article>
         ))}
-      </ol>
-    </div>
-  </section>
+      </div>
+    </section>
+  )}
 
-  <!-- 4. Writing: his first lines, not titles -->
-  <section class="section wrap" aria-labelledby="writing-label">
-    <div class="label-row">
-      <h2 id="writing-label">Writing</h2>
-      <a href="/writing/" class="quiet">All of it →</a>
-    </div>
-    <div class="pieces grid">
-      {pieces.map((p, i) => (
-        <article class:list={['piece', i % 2 ? 'r' : 'l']}>
-          <a href={p.href} class="quiet">
-            <p class="title-lit">{firstLine(p)}</p>
-          </a>
-          <p class="small label">
-            <span class="muted">{p.title}</span>
-            <time class="mono" datetime={iso(p.date)}>{fmtDate(p.date)}</time>
-          </p>
-        </article>
-      ))}
-    </div>
-    <!-- The one way into /threads/: where the work and the writing meet. -->
-    <p class="threads small">
-      <a href="/threads/" class="quiet lead-in">
-        <svg class="zig" viewBox="0 0 30 14" aria-hidden="true" focusable="false"><polyline points="2,2 2,5.5 28,9 28,12" /><circle cx="2" cy="2" r="2" /><circle cx="28" cy="12" r="2" /></svg>Threads →</a>
-      <a href="/threads/#seen" class="quiet">Being seen without performing</a>
-      <a href="/threads/#credit" class="quiet">Credit</a>
-      <a href="/threads/#founders" class="quiet">Hunting founders</a>
-    </p>
-  </section>
-
-  <!-- 5. Interlude: one poem, full screen, lit by its own cold light -->
+  <!-- the Studio's poem, full screen, lit by its own cold light -->
   {poem && (
     <section class="interlude" aria-label="Poem" data-interlude data-light={poem.light}>
       <div class="wrap grid">
@@ -222,6 +169,66 @@ const doors: { label: string; href: string; n?: number; note?: string; rel?: str
       </div>
     </section>
   )}
+
+  {lab && (
+    <section class="section band" aria-labelledby="lab-label">
+      <div class="wrap">
+        <div class="label-row">
+          <h2 id="lab-label"><a href={lab.href} class="quiet">AI Lab</a></h2>
+          <a href={lab.href} class="quiet">All <span class="mono">{lab.things.length}</span> →</a>
+        </div>
+        <p class="lead title obsession">{me.obsession}</p>
+        <ol class="running grid" role="list">
+          {labNow.map((t) => (
+            <li>
+              <p class="head">
+                <a href={t.href} class="quiet name">{t.title}</a>
+                <span class="small muted">{t.status ?? t.kind.toLowerCase()}</span>
+                <span class="mono muted">{t.date}</span>
+              </p>
+              {t.line && <p class="lit line">{t.line}</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {desk && (
+    <section class="section wrap" aria-labelledby="desk-label">
+      <div class="label-row">
+        <h2 id="desk-label"><a href={desk.href} class="quiet">Desk</a></h2>
+        <a href={desk.href} class="quiet">All <span class="mono">{desk.things.length}</span> →</a>
+      </div>
+      <ol class="running desk grid" role="list">
+        {deskNow.map((t) => (
+          <li>
+            <p class="head">
+              <a href={t.href} class="quiet name" rel={t.external ? 'external' : undefined}>{t.title}</a>
+              <span class="small muted">{t.status ?? t.kind.toLowerCase()}</span>
+              <span class="mono muted">{t.date}</span>
+            </p>
+            {t.line && <p class="lit line">{t.line}</p>}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  <!-- 5. Taste, beside the rooms: what he takes in, the line and the moon -->
+  <section class="section wrap" aria-labelledby="taste-label">
+    <div class="label-row">
+      <h2 id="taste-label">Taste</h2>
+      <a href="/taste/" class="quiet">All <span class="mono">{works.length}</span> →</a>
+    </div>
+    <div class="grid taste-row">
+      <figure class="consume">
+        <blockquote class="lead title">“{me.tasteLead.text}”</blockquote>
+        <figcaption class="small muted">{me.tasteLead.by}</figcaption>
+      </figure>
+      <Circle class="moon" />
+    </div>
+  </section>
 
   <!-- 6. The door -->
   <section class="section door wrap grid" aria-label="Say hi" id="dm">
@@ -389,6 +396,9 @@ const doors: { label: string; href: string; n?: number; note?: string; rel?: str
 
   /* 1b. hello: his line left, the ways in right, as a contents page: name left, count right */
   .hello-row { margin-top: var(--gap-block); row-gap: var(--gap-block); align-items: start; }
+  /* the strip's slot keeps room for a readout (Strip.astro, 7rem + 1.25rem); at rest it is empty,
+     so that reserve stands in for most of the section gap instead of adding to it */
+  .hello { margin-top: max(2rem, calc(var(--gap-section) - 8.25rem)); }
   /* his line at the top of the left column, the log's latest at its foot, level with Explore's */
   .left { grid-column: 1 / 7; display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; }
   .hi { display: grid; gap: 0.4rem; }
@@ -434,7 +444,7 @@ const doors: { label: string; href: string; n?: number; note?: string; rel?: str
   /* 2. taste: the line left, the moon right */
   .taste-row { align-items: start; }
   .consume { grid-column: 1 / 9; margin: 0; }
-  .consume blockquote { margin: 0; max-width: 24ch; text-wrap: pretty; }
+  .consume blockquote { margin: var(--gap-block) 0 0; max-width: 24ch; text-wrap: pretty; }
   .consume figcaption { margin-top: 1rem; }
   .taste-row :global(.moon) { grid-column: 9 / 13; justify-self: end; margin-top: var(--gap-block); width: clamp(180px, min(22vw, 320px), 320px); }
   @media (max-width: 719px) {
@@ -452,11 +462,13 @@ const doors: { label: string; href: string; n?: number; note?: string; rel?: str
   /* the running work: five pieces in the right 7 columns, no rules between */
   .running { margin-top: var(--gap-block); row-gap: 1.5rem; }
   .running li { grid-column: 6 / 13; }
+  /* the Desk answers the Lab's right-hand list from the left: the zigzag */
+  .running.desk li { grid-column: 1 / 8; }
   .running .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
   .running .name { font-size: var(--fs-lit); font-weight: 600; letter-spacing: -0.01em; }
   .running .line { margin-top: 0.2rem; max-width: 30em; }
   @media (max-width: 719px) {
-    .running li { grid-column: 1 / -1; }
+    .running li, .running.desk li { grid-column: 1 / -1; }
     .running { margin-top: 2rem; row-gap: 1.25rem; }
   }
 
@@ -471,27 +483,6 @@ const doors: { label: string; href: string; n?: number; note?: string; rel?: str
   @media (max-width: 719px) {
     .piece.l, .piece.r { grid-column: 1 / -1; }
   }
-  /* threads: one quiet line under the two first lines, the titles as the only words */
-  .threads {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.35rem 1.5rem;
-    margin-top: var(--gap-block);
-    font-weight: 500;
-  }
-  .threads a { color: var(--ink-muted); }
-  .threads a:hover { color: var(--ink); }
-  .threads .lead-in { color: var(--ink); display: inline-flex; align-items: baseline; gap: 0.6rem; }
-  /* the threads page in miniature: a stop, the walk, the next stop */
-  .zig { width: 2.4rem; height: auto; align-self: center; overflow: visible; }
-  .zig polyline { fill: none; stroke: var(--ink-muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
-  @media (max-width: 719px) {
-    .threads { gap: 0.6rem 1.25rem; }
-    .threads .lead-in { flex-basis: 100%; }
-  }
-  .zig circle { fill: var(--accent); transition: fill var(--d-relight) var(--ease-standard); }
-
   /* 5. interlude: a full screen, the verse alone, lit by its own cold light */
   .interlude {
     min-height: 100svh;

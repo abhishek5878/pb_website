@@ -12,6 +12,7 @@ import Mark from '../components/Mark.astro';
 import { me, links } from '../data/me';
 import { getMaking } from '../pages/making/_making';
 import { getBooks } from '../pages/books/_books';
+import { openRooms } from '../lib/rooms';
 
 interface Props {
   title?: string;
@@ -54,13 +55,23 @@ const isHome = path === '/';
 /* Books and Making show only when they have something in them (src/pages/books/_books.ts, src/pages/making/_making.ts) */
 const books = (await getBooks()).count > 0;
 const making = (await getMaking()).count > 0;
+/* The rooms lead (src/lib/rooms.ts, his structure, 9 Dec 2026), each once it holds something;
+   then Taste, which is what he takes in, and About. Work, Writing, Books and Making keep their
+   URLs and are reached from the rooms and the footer. */
+const rooms = await openRooms();
+/* a piece or project that lives in a room marks that room in the header */
+const inRoom = rooms.find((r) => r.things.some((t) => !t.external && t.href === path))?.href;
 const nav = [
-  ['Work', '/work/'],
-  ['Writing', '/writing/'],
-  ...(books ? [['Books', '/books/']] : []),
-  ...(making ? [['Making', '/making/']] : []),
+  ...rooms.map((r) => [r.name, r.href]),
   ['Taste', '/taste/'],
   ['About', '/about/'],
+];
+const indexes = [
+  ['Work', '/work/'],
+  ['Writing', '/writing/'],
+  ['Threads', '/threads/'],
+  ...(books ? [['Books', '/books/']] : []),
+  ...(making ? [['Making', '/making/']] : []),
 ];
 
 const person = {
@@ -137,7 +148,7 @@ const person = {
         </p>
         <nav aria-label="Site">
           {nav.map(([label, href]) => (
-            <a href={href} class="quiet" aria-current={(Astro.props.section ?? path).startsWith(href) ? 'page' : undefined}>{label}</a>
+            <a href={href} class="quiet" aria-current={(inRoom ?? Astro.props.section ?? path).startsWith(href) ? 'page' : undefined}>{label}</a>
           ))}
           <!-- the newsletter, quietly; on a phone the row is full, so it moves to the footer -->
           <a href={links.substack} class="quiet sub" rel="me">Subscribe</a>
@@ -168,6 +179,7 @@ const person = {
           <p class="mono">v.I · Oct 2026</p>
           <nav aria-label="For readers and their agents" class="small">
             <a href="/start/" class="quiet">Start here</a>
+            {indexes.map(([label, href]) => <a href={href} class="quiet" aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
             <a href="/now/" class="quiet" aria-current={path.startsWith('/now/') ? 'page' : undefined}>Now</a>
             <a href="/log/" class="quiet" aria-current={path.startsWith('/log/') ? 'page' : undefined}>Log</a>
             <a href={links.substack} class="quiet" rel="me">Subscribe</a>

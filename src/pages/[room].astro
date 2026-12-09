@@ -1,0 +1,110 @@
+---
+/**
+ * A room: Studio, Study, AI Lab or Desk (src/lib/rooms.ts). Only what was made
+ * in it, newest first, each thing still living at its own URL. The room's name
+ * is the page's one display line; the rail carries when and what kind, the way
+ * /now/ carries its verbs. A piece leads with his first line, a project with its name.
+ */
+import Base from '../layouts/Base.astro';
+import { ROOMS, getRooms, type RoomId } from '../lib/rooms';
+
+export async function getStaticPaths() {
+  const { ROOMS, getRooms } = await import('../lib/rooms');
+  const rooms = await getRooms();
+  /* a room opens the day its first piece lands */
+  return ROOMS.filter((r) => (rooms.get(r.id) ?? []).length > 0).map((r) => ({ params: { room: r.id } }));
+}
+
+const id = Astro.params.room as RoomId;
+const room = ROOMS.find((r) => r.id === id)!;
+const things = (await getRooms()).get(id) ?? [];
+const description = `${room.name}: ${things.slice(0, 3).map((t) => t.title).join(', ')}.`;
+---
+
+<Base title={room.name} description={description}>
+  <section class="open wrap grid" aria-labelledby="room-h">
+    <h1 id="room-h" class="word display-xl">{room.name}</h1>
+  </section>
+
+  <section class="wrap" aria-label={`What was made in the ${room.name}`}>
+    <ol class="things" role="list">
+      {things.map((t) => (
+        <li class:list={['thing grid', { quiet: t.status && !t.running }]}>
+          <p class="rail small">
+            <time class="mono" datetime={t.dateISO}>{t.date}</time>
+            <span class="muted">{t.kind}{t.status && <> · {t.status}</>}</span>
+          </p>
+          <div class="it">
+            {t.post ? (
+              <>
+                <a href={t.href} class="quiet first title-lit" rel={t.external ? 'external' : undefined}>{t.line ?? t.title}</a>
+                {t.line && <p class="small muted">{t.title}</p>}
+              </>
+            ) : (
+              <>
+                <a href={t.href} class="quiet name">{t.title}</a>
+                {t.line && <p class="line lit">{t.line}</p>}
+              </>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+</Base>
+
+<style>
+  .open {
+    padding-top: clamp(1.5rem, 4vw, 3.5rem);
+    row-gap: clamp(0.75rem, 1.2vw, 1.25rem);
+  }
+  .word { grid-column: 1 / -1; margin-left: -0.04em; }
+
+  .things {
+    margin-top: var(--gap-block);
+    display: grid;
+    gap: clamp(1.5rem, 2.2vw, 2.25rem);
+  }
+  .thing { align-items: baseline; }
+  .rail {
+    grid-column: 1 / 4;
+    display: grid;
+    gap: 0.1rem;
+    font-weight: 500;
+  }
+  .rail time { color: var(--ink); }
+  .it { grid-column: 4 / 12; display: grid; gap: 0.3rem; }
+  .name {
+    font: 600 var(--fs-title) / 1.15 var(--sans);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  /* a piece leads with his first sentence, its title small beneath (the homepage's grammar) */
+  .first { max-width: 22em; text-wrap: pretty; }
+  .first:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.12em; text-decoration-color: var(--hairline-strong); }
+  .line {
+    max-width: 34em;
+    text-wrap: pretty;
+    color: var(--ink);
+    /* a first line, not the first paragraph */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  /* stopped and paused work stays, in grey, as on /work/ */
+  .thing.quiet .name, .thing.quiet .line { color: var(--ink-muted); }
+  .thing.quiet .name { font-size: var(--fs-lit); }
+  .thing.quiet .line { font-size: var(--fs-body); }
+
+  @media (max-width: 1023px) {
+    .it { grid-column: 4 / 13; }
+  }
+  @media (max-width: 719px) {
+    .thing { row-gap: 0.4rem; }
+    .rail, .it { grid-column: 1 / -1; }
+    .rail { display: flex; gap: 0.75rem; }
+  }
+</style>
