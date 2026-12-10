@@ -10,8 +10,8 @@
  * Photos, videos, music and trips live in Making; books in Books (Amendment 1 C).
  *
  * Top to bottom: his answer to what the writing is about (the long setup, then
- * the turn); the tabs; then, on All, every
- * post by year, with the years to jump to and the three lanes to filter by. A kind's
+ * the turn); then, on All, every
+ * post by year (the kind tabs only on a kind's own page: on All the rooms are the one filter, his ruling 10 Dec 2026), with the years to jump to and the three lanes to filter by. A kind's
  * tab is its posts by year (the lanes too, when it has more than one); Poems opens
  * each poem on its first lines instead.
  *
@@ -78,7 +78,7 @@ for (const y of years) y.lanes = [...new Set(y.items.map((p) => p.lane).filter(B
     <p class="punch display">{punch}</p>
 
     <!-- the tabs: All, then each kind with posts in it -->
-    {tabs.length > 1 && <Tabs tabs={tabs} current={tabId} />}
+    {!isAll && tabs.length > 1 && <Tabs tabs={tabs} current={tabId} />}
 
     {tabId === 'poems' && (
       <section class="poems-tab" aria-label="Poems">

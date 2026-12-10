@@ -178,6 +178,7 @@ const rated = films.some((f) => f.rating != null);
   .slate {
     display: flex;
     flex-wrap: wrap;
+    align-items: center; /* the count and the 44px-tall link sit on one line */
     gap: 0.25rem 1.25rem;
     margin-top: clamp(0.75rem, 1.2vw, 1.25rem);
     color: var(--ink-muted);

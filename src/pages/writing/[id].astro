@@ -163,6 +163,8 @@ const article = {
   section={home.href}
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(article)} />
+  <!-- A piece with a light of its own (the hospital poem) is read in it, whole, not only its coda. -->
+  <div class="lit" data-light={ownLight(post.light)}>
   <article class:list={['wrap room', isPoem ? 'poem' : 'essay', { photos: hasPhotos, book: isBook }]}>
     <header class="head col">
       <p class="back small"><a href={home.href} class="quiet">{home.label}</a></p>
@@ -231,6 +233,7 @@ const article = {
       </div>
     </section>
   )}
+  </div>
 
   <Ending
     written={post.date}
