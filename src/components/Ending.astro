@@ -149,11 +149,14 @@ const has = !!(written || changed || threads.length || shown.length || newer || 
   .n { display: grid; gap: 0.25rem; justify-items: start; max-width: 48%; }
   .n.older { margin-left: auto; justify-items: end; text-align: right; }
   .n .small { font-weight: 500; }
-  .n a { font-size: var(--fs-body); font-weight: 500; text-wrap: pretty; }
+  /* a way on looks like one: underlined, as every other link on the site (no hover on a phone) */
+  .n a { font-size: var(--fs-body); font-weight: 500; text-wrap: pretty; text-decoration: underline 1.5px; text-underline-offset: 4px; }
 
   @media (max-width: 719px) {
     .refs > div { grid-template-columns: 5.75rem minmax(0, 1fr); gap: 0.75rem; }
     .between { flex-wrap: wrap; row-gap: 1.75rem; }
     .n { max-width: none; }
+    /* stacked, both read from the left edge */
+    .n.older { margin-left: 0; justify-items: start; text-align: left; }
   }
 </style>
