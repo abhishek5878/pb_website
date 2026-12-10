@@ -64,3 +64,9 @@ export const THREADS: Thread[] = [
     ],
   },
 ];
+
+/** A post's marked line: the one of his sentences a thread already carries for it, if any. */
+export function markedLine(postId: string): string | undefined {
+  for (const t of THREADS) for (const st of t.stops) for (const r of st.refs) if ('post' in r && r.post === postId) return r.quote;
+  return undefined;
+}

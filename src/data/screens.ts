@@ -8,14 +8,11 @@ export type Shot = { src: string; alt: string; path?: string };
 export type Screens = {
   /** a single still */
   still?: Shot;
-  /** this site, running inside itself; the still is what shows where a frame is refused */
-  self?: boolean;
 };
 
 export const SCREENS: Record<string, Screens> = {
   /* the page a visit ends on: it reads at any size (his ruling, 9 Dec 2026: this frame, not the way in) */
   'signal-spark': { still: { src: '/media/screens/ss-fornow.jpg', alt: 'Signal Spark: the page a visit ends on. A figure on a bench under a lamp, and the words: That’s enough for now.', path: '/for-now' } },
-  'this-site': { self: true },
   fewwords: { still: { src: '/media/screens/fewwords-readme.jpg', alt: 'The fewwords README on GitHub' } },
 };
 

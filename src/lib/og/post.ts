@@ -7,6 +7,7 @@ import type { ImageMetadata } from 'astro';
 import { firstLine, label, fmtDate, type Post } from '../posts';
 import type { CardInput } from './card';
 import { roomOfPost, FIELD } from '../rooms';
+import { markedLine } from '../../data/threads';
 
 /** WASP Signal issues all open on the same template sentence; their subtitle is the line that differs. */
 export const isWasp = (p: Post) => p.raw?.data.publication === 'wasp';
@@ -24,7 +25,9 @@ export const cardPath = (p: Post) => `/og/${p.id}.png`;
 
 export function cardInput(p: Post): CardInput {
   /* an untitled note is named by its own first words: the line would repeat them */
-  const line = p.title || p.subject ? shareLine(p) : undefined;
+  /* the card carries the line he marked (a thread's, else his pull line), so it lands on the turn, not mid-opening
+     (his ruling, 10 Dec 2026); else the subtitle or first line */
+  const line = p.title || p.subject ? markedLine(p.id) ?? p.pull[0] ?? shareLine(p) : undefined;
   /* Astro keeps a content image's file path on the (non-enumerable) fsPath */
   const first = p.images.find((i) => typeof i.src !== 'string')?.src as (ImageMetadata & { fsPath?: string }) | undefined;
   return {

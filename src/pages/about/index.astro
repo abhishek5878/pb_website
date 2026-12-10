@@ -6,23 +6,13 @@
  * Bangalore (the Kiarostami zigzag), and land on the one oversized line,
  * "Bangalore, for now." Then the gallery photo as a scope band, him from
  * behind looking at a framed print, and his charter set as a reading on the
- * green band. Places and now side by side; the accounts; work history tucked
- * in a <details>, as he asked. No family, ever.
+ * green band. Places; work history tucked in a <details>, as he asked. Now and the
+ * accounts are not repeated here: Now is on the home page and /now/, the accounts in the footer (his ruling, 10 Dec 2026). No family, ever.
  */
 import Base from '../../layouts/Base.astro';
-import { me, charter, now, places, links, jobs } from '../../data/me';
+import { me, charter, places, jobs } from '../../data/me';
 
-/* Five of what he is doing now; "Joining" lives in the work history. */
-const doing = now.filter((n) => n.verb !== 'Joining').slice(0, 5);
 
-const accounts = [
-  { name: 'Substack', note: 'newsletter', href: links.substack },
-  { name: 'WASP Signal', href: links.wasp },
-  { name: 'Letterboxd', href: links.letterboxd },
-  { name: 'GitHub', href: links.github },
-  { name: 'LinkedIn', href: links.linkedin },
-  ...(links.care ? [{ name: 'Care slots', href: links.care }] : []),
-];
 
 const grain =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E";
@@ -78,8 +68,8 @@ const grain =
     </div>
   </section>
 
-  <!-- 4. Places and now, side by side -->
-  <section class="section wrap grid present" aria-label="Places and now">
+  <!-- 4. Places -->
+  <section class="section wrap grid present" aria-label="Places">
     <div class="places">
       <div class="label-row">
         <h2>Places</h2>
@@ -93,34 +83,10 @@ const grain =
         ))}
       </ul>
     </div>
-    <div class="now">
-      <div class="label-row">
-        <h2>Now</h2>
-      </div>
-      <dl>
-        {doing.map((n) => (
-          <div class="doing">
-            <dt class="small">{n.verb}</dt>
-            <dd>{n.what}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
   </section>
 
-  <!-- 5. The accounts, and the work history in a drop-down, as he asked -->
-  <section class="section wrap elsewhere" aria-labelledby="elsewhere-label">
-    <div class="accounts">
-      <h2 id="elsewhere-label" class="small">Elsewhere</h2>
-      <ul role="list">
-        {accounts.map((a) => (
-          <li>
-            <a href={a.href} rel="me">{a.name}</a>
-            {a.note && <span class="muted small"> {a.note}</span>}
-          </li>
-        ))}
-      </ul>
-    </div>
+  <!-- 5. The work history in a drop-down, as he asked (the accounts are in the footer) -->
+  <section class="section wrap elsewhere" aria-label="Work history">
     <details class="history">
       <summary>Work history</summary>
       <dl>
@@ -226,10 +192,9 @@ const grain =
   @media (max-width: 1023px) { .reading { grid-column: 3 / 13; } }
   @media (max-width: 719px) { .reading { grid-column: 1 / -1; } }
 
-  /* 4. places left, now right: a 5/7 split */
+  /* 4. places, on the left seven columns */
   .present { row-gap: var(--gap-block); }
-  .places { grid-column: 1 / 6; }
-  .now { grid-column: 7 / 13; }
+  .places { grid-column: 1 / 8; }
   .places ul { margin-top: var(--gap-block); display: grid; gap: 1.25rem; }
   .places li { display: grid; gap: 0.25rem; }
   .place {
@@ -239,26 +204,12 @@ const grain =
     letter-spacing: -0.015em;
   }
   .pline { color: var(--ink-muted); max-width: 26em; }
-  .now dl { margin-top: var(--gap-block); display: grid; gap: 1.25rem; }
-  .doing { display: grid; grid-template-columns: 7rem 1fr; gap: 0.25rem 1rem; align-items: baseline; }
-  .doing dt { color: var(--ink-muted); font-weight: 500; }
-  .doing dd { max-width: 30em; }
-  @media (max-width: 1023px) { .places { grid-column: 1 / 6; } .now { grid-column: 6 / 13; } }
   @media (max-width: 719px) {
-    .places, .now { grid-column: 1 / -1; }
-    .doing { grid-template-columns: 1fr; gap: 0.15rem; }
+    .places { grid-column: 1 / -1; }
   }
 
-  /* 5. the accounts in one row with their label inline, no hairline; the history folded */
-  .accounts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.75rem 2rem;
-  }
-  .accounts h2 { font-weight: 500; color: var(--ink-muted); }
-  .accounts ul { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; }
-  .history { margin-top: var(--gap-block); }
+  /* 5. the history folded */
+  .history { margin-top: 0; }
   .history summary {
     cursor: pointer;
     width: max-content;
@@ -279,7 +230,6 @@ const grain =
   .job dd { max-width: 34em; }
   .job .more { margin-top: 0.5rem; color: var(--ink-muted); font-size: var(--fs-small); line-height: 1.55; overflow-wrap: anywhere; }
   @media (max-width: 719px) {
-    .accounts { flex-direction: column; gap: 1rem; }
     .job { grid-template-columns: 1fr; gap: 0.1rem; }
   }
 

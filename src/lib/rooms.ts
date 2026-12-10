@@ -15,6 +15,7 @@
  */
 import { getPosts, firstLine, homeOf, type Post } from './posts';
 import { projects, type Project } from '../data/me';
+import { markedLine } from '../data/threads';
 import { workEntries, projectHref, isRunning, whenKey, whenISO } from '../pages/work/_work';
 
 export type RoomId = 'studio' | 'study' | 'ai-lab' | 'desk';
@@ -96,7 +97,9 @@ export async function getRooms(): Promise<Map<RoomId, Thing[]>> {
     rooms.get(room)!.push({
       kind: KIND[p.kind] ?? 'Piece',
       title: p.kind === 'book' ? (p.subject ?? p.title ?? 'Untitled') : (p.title ?? 'Untitled'),
-      line: p.kind === 'book' ? p.by : firstLine(p) || undefined,
+      /* the Desk leads with the line he marked (his ruling, 10 Dec 2026): the one a thread carries, else his
+         own pull line, else the opening sentence. The Studio's settings are keyed to opening lines, so it keeps them. */
+      line: p.kind === 'book' ? p.by : (room === 'desk' ? markedLine(p.id) ?? p.pull[0] : undefined) ?? (firstLine(p) || undefined),
       href: p.href,
       external: p.source !== 'site',
       sort: p.date.getTime(),
