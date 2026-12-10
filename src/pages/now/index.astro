@@ -6,9 +6,8 @@
  * The rows are now.json (via me.ts), each verb with his longer line. The date
  * and the place come from the newest snapshot in src/data/now-history/, which
  * /tend writes on every save of Now that changes something. Older snapshots
- * sit below as dated layers, newest first; in each, the rows that were
- * different from the version after it stay in ink, the rest go quiet, so the
- * history reads as what changed.
+ * sit below as dated layers, newest first; each shows only the rows that were
+ * different from the version after it, so the history reads as what changed.
  *
  * His words only: the rows, and me.whereNext to close. UI words: "Now",
  * "Updated", "from", "Before". With no snapshot the date line doesn't render;
@@ -34,11 +33,13 @@ const current = head && same(head.rows, now) ? head : undefined;
 const older = current ? snapshots.slice(1) : snapshots;
 const place = current?.place ?? head?.place;
 
-/* each layer against the version that came after it: what was different then */
-const layers = older.map((s, i) => {
-  const after = new Set((i === 0 ? now : older[i - 1].rows).map(key));
-  return { ...s, rows: s.rows.map((r) => ({ ...r, changed: !after.has(key(r)) })) };
-});
+/* each layer against the version that came after it: only what was different then */
+const layers = older
+  .map((s, i) => {
+    const after = new Set((i === 0 ? now : older[i - 1].rows).map(key));
+    return { ...s, rows: s.rows.filter((r) => !after.has(key(r))) };
+  })
+  .filter((l) => l.rows.length > 0);
 
 const day = (s: string) => fmtDate(new Date(s + 'T00:00:00Z'));
 const description = now.map((n) => `${n.verb} ${n.short}.`).join(' ');
@@ -82,7 +83,7 @@ const description = now.map((n) => `${n.verb} ${n.short}.`).join(' ');
             </p>
             <ul class="then" role="list">
               {l.rows.map((r) => (
-                <li class:list={{ changed: r.changed }}>
+                <li>
                   <span class="v">{r.verb}</span> <span>{r.short}</span>
                 </li>
               ))}
@@ -151,13 +152,10 @@ const description = now.map((n) => `${n.verb} ${n.short}.`).join(' ');
     font-family: var(--serif);
     font-size: var(--fs-lit);
     line-height: 1.4;
-    color: var(--ink-muted);
   }
   /* the verb in its own short column, so the phrases line up like the rows above */
   .then li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: baseline; }
-  .then .v { font-family: var(--sans); font-size: var(--fs-small); font-weight: 500; }
-  /* what was different then, in ink */
-  .then .changed { color: var(--ink); }
+  .then .v { font-family: var(--sans); font-size: var(--fs-small); font-weight: 500; color: var(--ink-muted); }
 
   .exit .title { max-width: 18em; text-wrap: balance; }
 

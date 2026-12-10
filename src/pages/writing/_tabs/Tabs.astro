@@ -13,7 +13,7 @@ const { tabs, current } = Astro.props;
 <nav class="tabs" aria-label="Writing">
   {tabs.map((t) => (
     <a href={t.href} aria-current={t.id === current ? 'page' : undefined}>
-      {t.label}<span class="n mono">{t.n}</span>
+      {t.label} <span class="n mono">{t.n}</span>
     </a>
   ))}
 </nav>
@@ -45,10 +45,9 @@ const { tabs, current } = Astro.props;
   @media (max-width: 719px) {
     .tabs { font-size: var(--fs-body); gap: 0.5rem 1.15rem; }
   }
+  /* the count sits on the label's baseline, so the current tab's underline runs through both in one line */
   .n {
-    margin-left: 0.45em;
     color: var(--ink-muted);
     font-weight: 400;
-    vertical-align: 0.1em;
   }
 </style>

@@ -1,7 +1,7 @@
 ---
 /**
  * Writing: the index, and its tabs. Its job is scanning (after invertedpassion.com's
- * "All essays and posts": years to jump to, every title, small tags).
+ * "All essays and posts": every title by year, small tags).
  *
  * Routes: /writing/ (All), and one per kind with posts in it: /writing/essays/,
  * /writing/poems/, /writing/notes/, /writing/links/ (src/pages/writing/_writing.ts).
@@ -11,14 +11,13 @@
  *
  * Top to bottom: his answer to what the writing is about (the long setup, then
  * the turn); then, on All, every
- * post by year (the kind tabs only on a kind's own page: on All the rooms are the one filter, his ruling 10 Dec 2026), with the years to jump to and the three lanes to filter by. A kind's
+ * post by year (the kind tabs only on a kind's own page: on All the rooms are the one filter, his ruling 10 Dec 2026; no year jump links, his ruling 10 Dec 2026), with the three lanes to filter by. A kind's
  * tab is its posts by year (the lanes too, when it has more than one); Poems opens
  * each poem on its first lines instead.
  *
  * The lanes (night, signal, build) are a post's `lane`. Each is a plain link
  * to #night, #signal or #build, and the filter is CSS (:target), so it works
- * with JavaScript off; with it, the links say which is current and a year link
- * scrolls without dropping the lane.
+ * with JavaScript off; with it, the links say which is current.
  *
  * Every line here is his: titles, dates, and his Q33 answer. The rest is UI words.
  */
@@ -91,10 +90,14 @@ for (const y of years) y.lanes = [...new Set(y.items.map((p) => p.lane).filter(B
     {tabId !== 'poems' && (
     <section class="all first" id="all" aria-labelledby="all-label">
       {lanes.map((l) => <span class="tgt" id={l.id}></span>)}
-      <div class="label-row">
-        <h2 id="all-label">{isAll ? 'All posts' : 'By year'}</h2>
-        <a href="/rss.xml" class="quiet">rss</a>
-      </div>
+      {isAll ? (
+        <div class="label-row">
+          <h2 id="all-label">All posts</h2>
+          <a href="/rss.xml" class="quiet">rss</a>
+        </div>
+      ) : (
+        <h2 id="all-label" class="vh">By year</h2>
+      )}
 
       {lanes.length > 0 && (
         <nav class="lanes" aria-label="Rooms">
@@ -104,12 +107,6 @@ for (const y of years) y.lanes = [...new Set(y.items.map((p) => p.lane).filter(B
           ))}
         </nav>
       )}
-
-      <nav class="years" aria-label="Years">
-        {years.map((y) => (
-          <a href={`#y${y.year}`} class="mono" data-lanes={y.lanes}>{y.year}</a>
-        ))}
-      </nav>
 
       {years.map((y) => (
         <section class="year" id={`y${y.year}`} data-lanes={y.lanes} aria-labelledby={`y${y.year}-h`}>
@@ -147,14 +144,6 @@ for (const y of years) y.lanes = [...new Set(y.items.map((p) => p.lane).filter(B
   }
   addEventListener('hashchange', mark);
   mark();
-  for (const a of document.querySelectorAll<HTMLAnchorElement>('.years a')) {
-    a.addEventListener('click', (e) => {
-      const target = document.getElementById(a.getAttribute('href')!.slice(1));
-      if (!target || !known.has(decodeURIComponent(location.hash.slice(1)))) return;
-      e.preventDefault();
-      target.scrollIntoView();
-    });
-  }
 </script>
 
 <style>
@@ -187,9 +176,11 @@ for (const y of years) y.lanes = [...new Set(y.items.map((p) => p.lane).filter(B
   /* a kind's tab: its list straight under the tabs */
   .poems-tab { margin-top: var(--gap-block); }
   .all.first { margin-top: var(--gap-block); }
+  /* a kind's own page: the rooms sit straight under the tabs, no label between */
+  .all > h2.vh + .lanes { margin-top: 0; }
 
 
-  /* All posts: the lanes, the years, then every title */
+  /* All posts: the lanes, then every title by year */
   .all { position: relative; margin-top: var(--gap-section); }
   .tgt { position: absolute; top: 0; scroll-margin-top: 1rem; }
   .lanes {
@@ -209,17 +200,8 @@ for (const y of years) y.lanes = [...new Set(y.items.map((p) => p.lane).filter(B
   }
   .lanes a:hover { color: var(--ink); }
   .lanes .n { font-weight: 400; }
-  .years {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem 1.25rem;
-    margin-top: 0.9rem;
-  }
-  .years a { color: var(--ink-muted); text-decoration-color: var(--hairline); }
-  .years a:hover { color: var(--ink); text-decoration-color: currentColor; }
 
   .year { margin-top: var(--gap-block); scroll-margin-top: 1.5rem; }
-  .years + .year { margin-top: 2.5rem; }
   .year-label {
     padding-top: 0.75rem;
     border-top: 1px solid var(--hairline);
@@ -247,9 +229,9 @@ for (const y of years) y.lanes = [...new Set(y.items.map((p) => p.lane).filter(B
     text-decoration-thickness: 1.5px;
     text-decoration-color: var(--accent);
   }
-  .all:has(#night:target) :is(.entry:not([data-lane='night']), .year:not([data-lanes~='night']), .years a:not([data-lanes~='night'])),
-  .all:has(#signal:target) :is(.entry:not([data-lane='signal']), .year:not([data-lanes~='signal']), .years a:not([data-lanes~='signal'])),
-  .all:has(#build:target) :is(.entry:not([data-lane='build']), .year:not([data-lanes~='build']), .years a:not([data-lanes~='build'])) {
+  .all:has(#night:target) :is(.entry:not([data-lane='night']), .year:not([data-lanes~='night'])),
+  .all:has(#signal:target) :is(.entry:not([data-lane='signal']), .year:not([data-lanes~='signal'])),
+  .all:has(#build:target) :is(.entry:not([data-lane='build']), .year:not([data-lanes~='build'])) {
     display: none;
   }
 

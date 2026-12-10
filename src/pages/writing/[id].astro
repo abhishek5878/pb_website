@@ -172,7 +172,6 @@ const article = {
       {post.subtitle && <p class="subtitle" lang={hindi && devanagari(post.subtitle) ? 'hi' : undefined}>{post.subtitle}</p>}
       {isBook && post.by && <p class="subtitle author">{post.by}{post.year ? <>, <span class="mono">{post.year}</span></> : null}</p>}
       <p class="byline small muted">
-        <span class="who">{me.name}</span>
         {post.place && <span class="place">{post.place}</span>}
         {bookStatus && <span class="status">{bookStatus}</span>}
         {isBook && typeof post.rating === 'number' && (
@@ -225,8 +224,8 @@ const article = {
     )}
   </article>
 
-  <!-- The coda: one of his lines, full screen; a poem with a light of its own (hospital) sets it there. -->
-  {pull && (
+  <!-- The coda: one of his lines, full screen. Not after a poem: its own last line ends the page. -->
+  {pull && !isPoem && (
     <section class="interlude" aria-label="From the piece" data-light={ownLight(post.light)}>
       <div class="wrap grid">
         <blockquote class="verse-line" lang={hindi && devanagari(pull) ? 'hi' : undefined}><p>{pull}</p></blockquote>
@@ -236,7 +235,6 @@ const article = {
   </div>
 
   <Ending
-    written={post.date}
     changed={modified}
     threads={threads}
     mentions={mentions}

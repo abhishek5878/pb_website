@@ -15,6 +15,7 @@ import '../../styles/rooms.css';
 import { me, links } from '../../data/me';
 import { works, KIND_LABEL, type Kind, type Work } from '../../data/taste';
 import filmsJson from '../../data/films.json';
+import archive from '../../data/films-archive.json';
 import { fmtDate } from '../../lib/posts';
 
 type Film = { title: string; year?: string; rating?: number | null; watched?: string; url: string; review?: string };
@@ -25,6 +26,9 @@ const log = ((filmsJson.films ?? []) as Film[])
   .sort((a, b) => (b.watched ?? '').localeCompare(a.watched ?? ''));
 const last = log[0];
 const logged = (w: Work) => (w.kind === 'film' ? log.find((f) => f.title === w.title) : undefined);
+/* films.json keeps a review on one line; the archive keeps his paragraph breaks, so his words are read from there */
+const fullReview = new Map(((archive ?? []) as Film[]).filter((f) => f && f.url && f.review).map((f) => [f.url, f.review!]));
+const reviewOf = (f: Film) => paragraphs(fullReview.get(f.url) ?? f.review);
 const date = (s?: string) => (s ? fmtDate(new Date(s)) : undefined);
 const fullName = (w: Work) => (w.by ? `${w.title}, ${w.by}` : w.title);
 /* a note's paragraphs; split here, not in the template (braces in a regex confuse the compiler) */
@@ -37,16 +41,16 @@ for (const kind of kinds) {
     const f = logged(w);
     const isLast = !!f && f === last;
     /* the wall already says his line: here only what he wrote beyond it */
-    const review = f?.review && f.review !== w.line ? [f.review] : [];
+    const review = f?.review && f.review !== w.line ? reviewOf(f) : [];
     const text = [...review, ...paragraphs(w.note)];
-    if (isLast && !text.length && f?.review) text.push(f.review);
+    if (isLast && !text.length && f?.review) text.push(...reviewOf(f));
     if (!text.length) continue;
     said.push({ id: w.id, kicker: isLast ? 'Last watched' : undefined, text, label: fullName(w), href: f?.url, when: f?.watched, rating: f?.rating });
   }
   if (kind === 'music') said.push({ text: [me.music], label: KIND_LABEL.music });
 }
 if (last?.review && !said.some((s) => s.kicker)) {
-  said.push({ kicker: 'Last watched', text: [last.review], label: last.year ? `${last.title}, ${last.year}` : last.title, href: last.url, when: last.watched, rating: last.rating });
+  said.push({ kicker: 'Last watched', text: reviewOf(last), label: last.year ? `${last.title}, ${last.year}` : last.title, href: last.url, when: last.watched, rating: last.rating });
 }
 ---
 

@@ -23,9 +23,6 @@ const total = projects.length;
 /** Five groups, mapped from the tags in code (./_work.ts); a group nothing falls in stays hidden. */
 const groups = GROUPS.map((g) => ({ ...g, n: projects.filter((p) => groupsOf(p).includes(g.id)).length })).filter((g) => g.n > 0);
 
-/** A number as a graphic where his line gives one: "top 30 companies" → 30, with a label that says only what his line says. */
-const numberIn = (line: string) => line.match(/top (\d+)/)?.[1];
-const numberLabel: Record<string, string[]> = { 'My first internship, at an asset manager': ['top 30 companies,', 'US market, 1 year forward'] };
 const proudHref: Record<string, string | undefined> = { 'WASP Signal': links.wasp };
 ---
 
@@ -89,25 +86,16 @@ const proudHref: Record<string, string | undefined> = { 'WASP Signal': links.was
     </ol>
   </section>
 
-  <!-- His two proudest, in his words. The number is a graphic where his line gives one. -->
+  <!-- His two proudest, in his words. -->
   <section class="section wrap" aria-labelledby="proud-label">
     <div class="label-row">
       <h2 id="proud-label">Proudest of</h2>
     </div>
     <div class="moments">
       {proud.map((p) => {
-        const num = numberIn(p.line);
         const href = proudHref[p.name];
         return (
           <article class="moment grid">
-            {num && (
-              <div class="figure" aria-hidden="true">
-                <p class="num">{num}</p>
-                {numberLabel[p.name] && (
-                  <p class="num-label small">{numberLabel[p.name].map((l) => <span>{l}</span>)}</p>
-                )}
-              </div>
-            )}
             <div class="text">
               <p class="q">{p.line}</p>
               <p class="small who">
@@ -300,25 +288,9 @@ const proudHref: Record<string, string | undefined> = { 'WASP Signal': links.was
     .count { margin-left: 0; flex-basis: 100%; }
   }
 
-  /* proudest of: the number in the slot, his line beside it, the name and his note beneath */
+  /* proudest of: his line, the name and his note beneath */
   .moments { margin-top: var(--gap-block); display: grid; row-gap: var(--gap-block); }
   .moment { align-items: start; }
-  .moment .figure { grid-column: 1 / 4; }
-  .moment .num {
-    font-size: var(--fs-display-xl);
-    font-weight: 700;
-    line-height: 0.85;
-    letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums;
-    margin-top: -0.04em;
-  }
-  /* the number's label: what the 30 counts, in his line's own terms; small, under the figure */
-  .moment .num-label {
-    margin-top: 0.9rem;
-    color: var(--ink-muted);
-    font-weight: 500;
-  }
-  .moment .num-label span { display: block; white-space: nowrap; }
   .moment .text { grid-column: 4 / 12; }
   .moment .q {
     font-family: var(--serif);
@@ -332,9 +304,6 @@ const proudHref: Record<string, string | undefined> = { 'WASP Signal': links.was
   .who { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
   .who .name { font-size: var(--fs-small); font-weight: 500; color: var(--ink); letter-spacing: 0; }
   @media (max-width: 719px) {
-    .moment .figure { grid-column: 1 / -1; margin-bottom: 1rem; }
-    .moment .num { font-size: clamp(4rem, 3rem + 6vw, 6rem); }
-    .moment .num-label { margin-top: 0.5rem; }
     .moment .text { grid-column: 1 / -1; }
   }
 

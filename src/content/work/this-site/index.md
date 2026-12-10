@@ -2,7 +2,7 @@
 links:
   - { label: "llms.txt, the page for agents", url: "https://vyas.garden/llms.txt", kind: page }
   - { label: "Threads", url: "https://vyas.garden/threads/", kind: page }
-updated: 2026-11-24
+updated: 2026-12-10
 ---
 
 <p class="thesis">All of this is for me. And maybe for people to see me as well.</p>
@@ -15,9 +15,7 @@ You are here. This website will be my anchor point to not forget those things. W
 
 **It should be same for everyone.** No special treatment for anybody.
 
-**The real thing lies in the art that I consume.** Point at a film or a record I love and the whole page relights in its colours. It ships lit by La La Land, which I've watched more than a hundred times.
-
-There is a lot of projects which I stopped say midway or in the middle, and I will complete that too.
+**The real thing lies in the art that I consume.**
 
 ## What it taught me
 
