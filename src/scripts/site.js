@@ -7,10 +7,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const live = root.classList.contains('live');
-  const mini = root.classList.contains('mini');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   try { sessionStorage.setItem('vg-board', '1'); } catch (e) {}
-  if (mini) { try { if (parent !== window) parent.postMessage('vg-mini', '*'); } catch (e) {} }
 
   /* ---- 1. Rooms cut like edits. The frame takes the room on the centre line, at once, header included.
           With reduced motion the screen does not change under you: each band keeps its own colour and
@@ -18,7 +16,7 @@
           bands; its header keeps the colour of the room the piece lives in (data-in). ---- */
   const top = $('.top');
   const bands = $$('main [data-room], footer[data-room]');
-  if (!mini && top && bands.length) {
+  if (top && bands.length) {
     const meta = $('meta[name=theme-color]');
     const home = root.dataset.room || 'board';
     const fixed = !!top.dataset.in;
@@ -70,21 +68,9 @@
   }
 
   /* ---- 3. Screens ---- */
-  /* this site inside itself: the still is always there; the live page is laid over it only once it has answered */
-  const self = $('.self .glass[data-self]');
-  if (self && !mini) {
-    const f = document.createElement('iframe');
-    f.title = 'This site, live, inside itself'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
-    const fit = () => { f.style.transform = `scale(${self.clientWidth / 1440})`; };
-    addEventListener('message', (e) => { if (e.data === 'vg-mini' && e.source === f.contentWindow) f.classList.add('ok'); });
-    f.src = self.dataset.self;
-    self.append(f);
-    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(self);
-    fit();
-  }
   /* the night sky plays only when motion is allowed and it is on screen */
   const sky = $('video.sky');
-  if (sky && !mini && !calm && 'IntersectionObserver' in window) {
+  if (sky && !calm && 'IntersectionObserver' in window) {
     new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) sky.play().catch(() => {}); else sky.pause(); }), { threshold: 0.25 }).observe(sky);
   }
 

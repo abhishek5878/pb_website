@@ -12,7 +12,6 @@ import Frame from '../components/rooms/Frame.astro';
 import Plate from '../components/rooms/Plate.astro';
 import Screen from '../components/rooms/Screen.astro';
 import Quarters from '../components/rooms/Quarters.astro';
-import Ask from '../components/rooms/Ask.astro';
 import { me } from '../data/me';
 import { SCREENS } from '../data/screens';
 import { ROOMS, FIELD, getRooms, type RoomId, type Thing } from '../lib/rooms';
@@ -73,5 +72,4 @@ const screenOf = (t: Thing) => (t.slug ? SCREENS[t.slug] : undefined);
     )}
   </section>
 
-  <Ask />
 </Base>

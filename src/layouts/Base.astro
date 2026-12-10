@@ -117,15 +117,14 @@ const person = {
     <meta name="twitter:image" content={imageUrl} />
     {imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
-    <!-- Pre-paint: script on (js); motion allowed (live) or not (still); this page running inside the
-         "This site" screen (mini); and whether the whiteboard's late credit has played this visit (seen).
+    <!-- Pre-paint: script on (js); motion allowed (live) or not (still); and whether the whiteboard's
+         late credit has played this visit (seen).
          ?still gives the reduced-motion render, for full-page screenshots. -->
     <script is:inline>
       (function (d) {
-        var q = location.search + location.hash, c = d.classList, m = /[?&#]mini/.test(q), n = '';
+        var q = location.search + location.hash, c = d.classList, n = '';
         c.add('js');
-        if (m) c.add('mini');
-        c.add(m || /[?&#]still/.test(q) || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still' : 'live');
+        c.add(/[?&#]still/.test(q) || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still' : 'live');
         try {
           n = performance.getEntriesByType('navigation')[0].type;
           if (n === 'back_forward' || (n !== 'reload' && sessionStorage.getItem('vg-board'))) c.add('seen');

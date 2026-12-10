@@ -179,8 +179,6 @@ main:not(.mix) { padding-bottom: var(--gap-section); }
 .signoff { display: flex; align-items: center; gap: 16px; width: 100%; font-weight: 700; font-size: 14px; }
 .signoff img { width: 132px; height: auto; flex: none; display: block; }
 
-/* this page running inside itself (the "This site" screen) */
-.mini .top { position: static; }
 
 /* ---------- phone ---------- */
 @media (max-width: 760px) {

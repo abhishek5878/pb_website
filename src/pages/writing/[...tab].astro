@@ -10,7 +10,7 @@
  * Photos, videos, music and trips live in Making; books in Books (Amendment 1 C).
  *
  * Top to bottom: his answer to what the writing is about (the long setup, then
- * the turn); the tabs; then, on All, Recent (the five newest, numbered) and every
+ * the turn); the tabs; then, on All, every
  * post by year, with the years to jump to and the three lanes to filter by. A kind's
  * tab is its posts by year (the lanes too, when it has more than one); Poems opens
  * each poem on its first lines instead.
@@ -41,7 +41,6 @@ const tabs = writingTabs(everything);
 const def = WRITING_TABS.find((t) => t.id === tabId);
 const pieces = def ? everything.filter((p) => p.kind === def.kind) : everything;
 const isAll = !def;
-const recent = isAll ? pieces.slice(0, 5) : [];
 
 /* Q33: what the writing is about. The long setup, then the turn. */
 const { setup, punch } = me.writesAbout;
@@ -87,30 +86,10 @@ for (const y of years) y.lanes = [...new Set(y.items.map((p) => p.lane).filter(B
       </section>
     )}
 
-    <!-- Recent: the five newest, numbered (All only) -->
-    {isAll && (
-    <section class="recent" aria-labelledby="recent-label">
-      <h2 id="recent-label" class="sub">Recent</h2>
-      <ol class="recent-list" role="list">
-        {recent.map((p, i) => (
-          <li>
-            <span class="i mono" aria-hidden="true">{i + 1}</span>
-            <p class="what">
-              <a href={p.href} class="t" rel={p.external ? 'external' : undefined}>{label(p)}</a>
-              <span class="meta">
-                <time class="mono" datetime={iso(p.date)}>{fmtDate(p.date)}</time>
-                {p.lane && <span class="tags mono">({LANE_LABEL[p.lane]})</span>}
-              </span>
-            </p>
-          </li>
-        ))}
-      </ol>
-    </section>
-    )}
 
     <!-- Everything, by year. The lane targets come first: #night etc. filter the list below by CSS. -->
     {tabId !== 'poems' && (
-    <section class:list={['all', { first: !isAll }]} id="all" aria-labelledby="all-label">
+    <section class="all first" id="all" aria-labelledby="all-label">
       {lanes.map((l) => <span class="tgt" id={l.id}></span>)}
       <div class="label-row">
         <h2 id="all-label">{isAll ? 'All posts' : 'By year'}</h2>
@@ -209,22 +188,6 @@ for (const y of years) y.lanes = [...new Set(y.items.map((p) => p.lane).filter(B
   .poems-tab { margin-top: var(--gap-block); }
   .all.first { margin-top: var(--gap-block); }
 
-  /* Recent: five, numbered, a size up from the index */
-  .recent { margin-top: var(--gap-block); }
-  .sub { font: 500 var(--fs-small) / 1.45 var(--sans); color: var(--ink-muted); }
-  .recent-list { margin-top: 1rem; display: grid; gap: 1.1rem; }
-  .recent-list li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); align-items: baseline; }
-  .recent-list .i { color: var(--ink-muted); }
-  .recent-list .t {
-    font-size: clamp(1.375rem, 1.2rem + 0.75vw, 1.9rem);
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.015em;
-    text-wrap: pretty;
-  }
-  .recent-list .meta { display: flex; flex-wrap: wrap; gap: 0 0.75rem; margin-top: 0.3rem; color: var(--ink-muted); }
-  .recent-list .meta time { color: var(--ink-muted); }
-  .recent-list .what { display: grid; }
 
   /* All posts: the lanes, the years, then every title */
   .all { position: relative; margin-top: var(--gap-section); }
@@ -291,7 +254,6 @@ for (const y of years) y.lanes = [...new Set(y.items.map((p) => p.lane).filter(B
   }
 
   @media (max-width: 719px) {
-    .recent-list li { grid-template-columns: 1.75rem minmax(0, 1fr); }
     .entry { grid-template-columns: 3.4rem minmax(0, 1fr); }
     .entries { gap: 0.85rem; }
     .entry .d { font-size: 0.75rem; }

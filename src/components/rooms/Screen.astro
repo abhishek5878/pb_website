@@ -2,7 +2,6 @@
 /**
  * A project shown as itself: its real screen (src/data/screens.ts). Running work in full colour;
  * a stopped project's screen is grey and held smaller, so live work is the largest thing in the room.
- * "This site" is this site inside itself: a still, and the live page over it once it answers.
  */
 import type { Thing } from '../../lib/rooms';
 import { SCREENS } from '../../data/screens';
@@ -13,12 +12,7 @@ const s = SCREENS[t.slug ?? ''] ?? {};
 const out = (t.link ?? t.href) + (s.still?.path ?? '');
 ---
 
-{s.self ? (
-  <figure class:list={['screen self', cls]}>
-    <a class="glass" href={t.href} data-self="/?mini=1"><span class="sr">This site, inside itself</span></a>
-    <figcaption><b>{t.title}</b><span>{t.status} · {t.date}</span><p>{t.line}</p></figcaption>
-  </figure>
-) : s.still ? (
+{s.still ? (
   <figure class:list={['screen', { stopped: !t.running }, cls]}>
     <a class="glass" href={out} rel="external"><img src={s.still.src} alt={s.still.alt} loading="lazy" /></a>
     <figcaption><b>{t.title}</b><span>{t.status} · {t.date}</span><p>{t.line}</p></figcaption>

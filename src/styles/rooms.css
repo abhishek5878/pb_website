@@ -143,9 +143,6 @@ main button { font: inherit; color: inherit; background: none; border: 0; paddin
 .screen figcaption b { font-weight: 700; }
 .screen figcaption p { grid-column: 1 / -1; font-size: 16px; }
 .side { display: grid; gap: 28px; }
-.self iframe { visibility: hidden; position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; display: block; }
-.self iframe.ok { visibility: visible; }
-.self .glass { background: #efe9ec url('/media/screens/self.jpg') 0 0 / 100% auto no-repeat; }
 .stopped { color: var(--dim); }
 .stopped img { filter: grayscale(1) contrast(1.08); }
 .side .stopped { width: 62%; }
