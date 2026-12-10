@@ -122,6 +122,4 @@ Your network is alive. Treat it that way.
 Sources to read:  
 1) https://news.stanford.edu/stories/2023/07/strength-weak-ties
 
-2)
-
-> [Andrew Yeung (@andruyeung) on X](https://x.com/andruyeung/status/2012279940020875321?s=48)
+2) [Andrew Yeung (@andruyeung) on X](https://x.com/andruyeung/status/2012279940020875321?s=48)

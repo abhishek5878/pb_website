@@ -23,7 +23,7 @@ const rel = t.external ? 'external' : undefined;
   <p class="cap">
     <b>{short}</b>
     <span>{t.kind} · <time datetime={t.dateISO}>{t.date}</time></span>
-    <a class="r" href={t.href} rel={rel}>Read →</a>
+    <a class="r" href={t.href} rel={rel}>{t.external ? `Read on ${p?.sourceName === 'WASP Signal' ? 'WASP Signal' : 'Substack'} →` : 'Read →'}</a>
   </p>
   {take ? (
     <div class="take">

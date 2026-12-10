@@ -18,7 +18,7 @@ import { openRooms, FIELD, type Field } from '../lib/rooms';
 interface Props {
   title?: string;
   description?: string;
-  /** The share card. Default: Michael Scott's whiteboard (600×315). A post passes its own (/og/<id>.png). */
+  /** The share card. Default: Michael Scott's whiteboard (1344×705). A post passes its own (/og/<id>.png). */
   image?: string;
   /** The card's size, when it isn't the 1200×630 a post card is. */
   imageSize?: { width: number; height: number };
@@ -43,9 +43,11 @@ const SITE = 'https://vyas.garden';
    description is his own one-liner, so search results say who he is.
    Each post brings its own card (src/pages/og/[id].png.ts). */
 const scott = me.epigraph.image;
-const { title, description = `${me.name}. ${me.interests} ${me.where}`, image = scott.jpg, canonical: canonicalProp, room = 'board', bands = false, signoff = true } = Astro.props;
-const isScott = image === scott.jpg;
-const imageSize = Astro.props.imageSize ?? (isScott ? { width: scott.width, height: scott.height } : { width: 1200, height: 630 });
+/* the share card is the large still (1344×705), so a link preview shows the whiteboard full size, not 600px */
+const SCOTT_CARD = '/media/scott-1344.jpg';
+const { title, description = `${me.name}. ${me.interests} ${me.where}`, image = SCOTT_CARD, canonical: canonicalProp, room = 'board', bands = false, signoff = true } = Astro.props;
+const isScott = image === SCOTT_CARD;
+const imageSize = Astro.props.imageSize ?? (isScott ? { width: 1344, height: 705 } : { width: 1200, height: 630 });
 const imageAlt = Astro.props.imageAlt ?? (isScott ? scott.alt : undefined);
 const imageUrl = new URL(image, SITE).href;
 /* The address never sits in the HTML whole: the script below joins the halves into a mailto. */
@@ -135,6 +137,7 @@ const person = {
     <slot name="head" />
   </head>
   <body>
+    <a class="skip" href="#main">Skip to the page</a>
     <header class:list={['top', { reads: !bands }]} data-in={inField}>
       <a class="me" href="/" aria-label="Abhishek, home">{me.name}</a>
       <nav class="rooms" aria-label="Rooms">

@@ -40,6 +40,9 @@ const rest = pieces.filter((t) => t !== lead && t !== feature);
 const second = rest.find((t) => own(t)?.half) ?? rest[0];
 const poem = (studio?.things ?? []).find((t) => t.post?.kind === 'poem' && t.post.pull.length > 0);
 const short = (t: NonNullable<typeof second>) => (t.post?.id === '2026-08-21-4042-forty-is-the-answer-for-everything' ? '40>42' : t.title);
+/* the way in, as the rooms give it; a piece that lives on Substack says so before you leave */
+const read = (t: NonNullable<typeof second>) => (t.external ? `Read on ${t.post?.sourceName === 'WASP Signal' ? 'WASP Signal' : 'Substack'} →` : 'Read →');
+const rel = (t: NonNullable<typeof second>) => (t.external ? 'external' : undefined);
 
 /* AI Lab: the projects, as a calendar; then the ones with a real screen, three at most. */
 const labProjects = (lab?.things ?? []).filter((t) => t.status);
@@ -70,11 +73,11 @@ const img = me.epigraph.image;
   {studio && lead && (
     <section class="band studio" id="studio" data-room="studio" aria-labelledby="studio-h">
       <div class="bar"><h2 id="studio-h">Studio</h2><a href={studio.href}>All {studio.things.length} →</a></div>
-      <p class="cap"><b>{lead.title}</b><span>{lead.kind} · <time datetime={lead.dateISO}>{lead.date}</time></span></p>
+      <p class="cap"><b>{lead.title}</b><span>{lead.kind} · <time datetime={lead.dateISO}>{lead.date}</time></span><a class="r" href={lead.href} rel={rel(lead)}>{read(lead)}</a></p>
       <div class="lead"><Setting href={lead.href} line={lead.line ?? lead.title} post={lead.post} external={lead.external} /></div>
       {feature && (
         <div class="next">
-          <p class="cap rule"><b>{feature.title}</b><span>{feature.kind} · <time datetime={feature.dateISO}>{feature.date}</time></span></p>
+          <p class="cap rule"><b>{feature.title}</b><span>{feature.kind} · <time datetime={feature.dateISO}>{feature.date}</time></span><a class="r" href={feature.href} rel={rel(feature)}>{read(feature)}</a></p>
           <div class="lead"><Setting href={feature.href} line={feature.line ?? feature.title} post={feature.post} external={feature.external} /></div>
         </div>
       )}
@@ -82,7 +85,7 @@ const img = me.epigraph.image;
         <div class:list={['pair', { solo: !(second && poem) }]}>
           {second && (
             <div>
-              <p class="cap rule"><b>{short(second)}</b><span>{second.kind} · <time datetime={second.dateISO}>{second.date}</time></span></p>
+              <p class="cap rule"><b>{short(second)}</b><span>{second.kind} · <time datetime={second.dateISO}>{second.date}</time></span><a class="r" href={second.href} rel={rel(second)}>{read(second)}</a></p>
               <Setting href={second.href} line={second.line ?? second.title} post={second.post} external={second.external} half />
             </div>
           )}

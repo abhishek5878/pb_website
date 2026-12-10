@@ -208,3 +208,7 @@ main:not(.mix) { padding-bottom: var(--gap-section); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* for a keyboard: the first Tab lands here, and Enter goes past the header to the page */
+.skip { position: absolute; left: var(--m); top: 8px; z-index: 40; padding: 12px 16px; background: var(--ink); color: var(--ground); font-weight: 700; font-size: 14px; transform: translateY(-200%); }
+.skip:focus { transform: none; }

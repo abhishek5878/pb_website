@@ -82,7 +82,11 @@
     const works = $$('button.work', band);
     let picked = null;
     const el = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
+    /* on a phone his line opens under the work you tapped (the CSS); the readout above stays at rest,
+       so the line is not said twice and the list does not jump */
+    const narrow = matchMedia('(max-width: 760px)');
     const show = (b) => {
+      if (narrow.matches) return out.replaceChildren(...rest);
       const what = el('p', 'what', b.dataset.title);
       if (b.dataset.by) { what.append(' '); what.append(el('span', '', b.dataset.by)); }
       out.replaceChildren(what, el('p', 'his', b.dataset.line));
